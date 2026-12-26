@@ -1,25 +1,58 @@
 import "server-only";
 import DodoPayments from "dodopayments";
-import type { PaymentProvider } from "./types";
+import { SESSION_MINUTES } from "../brand";
+import type { CheckoutInput, PaymentProvider } from "./types";
 
 type Currency = NonNullable<DodoPayments.CheckoutSessionCreateParams["billing_currency"]>;
 type Country = NonNullable<DodoPayments.CheckoutSessionCreateParams["billing_address"]>["country"];
 
+const LIVE = process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode";
 const client = () => new DodoPayments({
   bearerToken: process.env.DODO_PAYMENTS_API_KEY,
   webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY,
-  environment: process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode" ? "live_mode" : "test_mode",
+  environment: LIVE ? "live_mode" : "test_mode",
 });
 
+/** None of Dodo's categories is healthcare, so for real money the owner sets the one Dodo tells them to use. */
+function taxCategory() {
+  const set = process.env.DODO_TAX_CATEGORY as DodoPayments.TaxCategory | undefined;
+  if (!set && LIVE) throw new Error("DODO_TAX_CATEGORY is not set");
+  return set ?? "digital_products";
+}
+
 /**
- * Needs one "pay what you want" product in the Dodo dashboard. We send the exact
- * amount and currency, and lock both so the buyer can't change them.
+ * One fixed price per kind of session and currency, with tax included. We make it in Dodo the first
+ * time it's needed, and a new one when our price changes, so Dodo always charges what our page shows.
  */
+async function findOrMakeProduct({ mode, currency, amountMinor }: Pick<CheckoutInput, "mode" | "currency" | "amountMinor">) {
+  const key = `${mode}:${currency}:${amountMinor}`, dodo = client();
+  for await (const p of dodo.products.list({ recurring: false, page_size: 100 }))
+    if (p.metadata?.session_price === key && p.price === amountMinor && p.currency === currency && p.tax_inclusive) return p.product_id;
+  const made = await dodo.products.create({
+    name: `${mode === "chat" ? "Chat" : "Video"} session, ${SESSION_MINUTES} minutes`,
+    description: "Online session with a registered psychiatrist.",
+    tax_category: taxCategory(), metadata: { session_price: key },
+    price: { type: "one_time_price", currency: currency as Currency, price: amountMinor, discount_bps: 0, purchasing_power_parity: false, tax_inclusive: true },
+  });
+  return made.product_id;
+}
+const products = new Map<string, Promise<string>>();
+function productFor(i: CheckoutInput) {
+  const key = `${i.mode}:${i.currency}:${i.amountMinor}`;
+  let id = products.get(key);
+  if (!id) {
+    id = findOrMakeProduct(i);
+    products.set(key, id);
+    id.catch(() => products.delete(key));
+  }
+  return id;
+}
+
 export const dodo: PaymentProvider = {
   id: "dodo", inline: true,
   async createCheckout(i) {
     const s = await client().checkoutSessions.create({
-      product_cart: [{ product_id: process.env.DODO_PRODUCT_ID!, quantity: 1, amount: i.amountMinor }],
+      product_cart: [{ product_id: await productFor(i), quantity: 1 }],
       billing_currency: i.currency as Currency,
       billing_address: { country: i.country as Country },
       customer: { email: i.customer.email, name: i.customer.name },

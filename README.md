@@ -36,7 +36,7 @@ It starts with invented psychiatrists. Open http://localhost:3000/dev/screens to
 
 ## Go live
 
-1. **Payments.** Dodo's published policy excludes medical services and marketplaces. Get written approval from compliance@dodopayments.com, or use Razorpay, before taking money. For Dodo, create one pay-what-you-want product and put its id in `DODO_PRODUCT_ID`.
+1. **Payments.** Dodo's published policy excludes medical services and marketplaces. Get written approval from compliance@dodopayments.com, or use Razorpay, before taking money. The site makes its own fixed-price products in Dodo. Before live mode, ask Dodo which tax category to use and put it in `DODO_TAX_CATEGORY`. While `PREVIEW=1` and Dodo is in test mode, addresses in `ADMIN_EMAILS` can book and pay with test cards.
 2. **Supabase.** Create a project in Singapore. Under Connect, copy the **Session pooler** address, put in the password, add `?sslmode=verify-full` to the end, and give it to Render as `DATABASE_URL`. The free plan has no backups and pauses when idle, so move to Pro before real clients.
 3. **Render.** Create a blueprint from `render.yaml`. Fill in the values it asks for. For Razorpay, also add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`.
 4. **Cloudflare.**

@@ -35,7 +35,7 @@ services:
       - { key: DODO_PAYMENTS_API_KEY, sync: false }
       - { key: DODO_PAYMENTS_WEBHOOK_KEY, sync: false }
       - { key: DODO_PAYMENTS_ENVIRONMENT, value: test_mode }
-      - { key: DODO_PRODUCT_ID, sync: false }
+      - { key: DODO_TAX_CATEGORY, sync: false }
       - { key: EMAIL_FROM, sync: false }
       - { key: RESEND_API_KEY, sync: false }
       - { key: TURNSTILE_SITE_KEY, sync: false }

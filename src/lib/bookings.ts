@@ -90,7 +90,7 @@ export async function createBooking(input: {
 
   try {
     const checkout = await provider.createCheckout({
-      bookingId: id, amountMinor, currency: market.currency, country,
+      bookingId: id, mode, amountMinor, currency: market.currency, country,
       customer: { name: client.name, email: client.email },
       returnUrl: `${process.env.APP_URL}/sessions/${id}`, expiresAt: holdExpiresAt,
     });

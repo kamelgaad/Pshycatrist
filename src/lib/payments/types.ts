@@ -1,5 +1,5 @@
 export type CheckoutInput = {
-  bookingId: string; amountMinor: number; currency: string; country: string;
+  bookingId: string; mode: "chat" | "video"; amountMinor: number; currency: string; country: string;
   customer: { name: string; email: string }; returnUrl: string; expiresAt: Date;
 };
 export type PaidEvent = {

@@ -11,10 +11,14 @@ export const EMAIL = Boolean(HUMAN_CHECK && process.env.EMAIL_FROM && process.en
 /** Email accounts need a confirmation email and the human check, so a preview without them only offers Google. */
 export const EMAIL_ACCOUNTS = !PREVIEW || EMAIL;
 
+/** With Dodo in test mode, the team can try booking and paying before we open. The booking route turns everyone else away. */
+export const TEAM_TEST = PREVIEW && Boolean(process.env.DODO_PAYMENTS_API_KEY) && process.env.DODO_PAYMENTS_ENVIRONMENT !== "live_mode"
+  && (process.env.PAYMENT_PROVIDER ?? "dodo") === "dodo";
+
 const paths = [
   ...(GOOGLE ? ["sign-in/social"] : []),
   ...(EMAIL ? ["sign-in/email", "sign-up/email", "email-otp/verify-email", "email-otp/send-verification-otp", "request-password-reset", "reset-password"] : []),
   ...(GOOGLE || EMAIL ? ["sign-out"] : []),
 ].map((p) => `/api/auth/${p}`);
 /** The only requests a preview accepts that change something. */
-export const openInPreview = (path: string) => paths.includes(path);
+export const openInPreview = (path: string) => paths.includes(path) || (TEAM_TEST && ["/api/bookings", "/api/webhooks/dodo"].includes(path));
