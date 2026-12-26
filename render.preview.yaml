@@ -1,17 +1,19 @@
-# One free service, online before there is a domain. See "Preview" in the README.
+# One free service, online before accounts and bookings open. See "Preview" in the README.
 services:
   - type: web
     name: unsaidmind
     runtime: node
     region: singapore
     plan: free
+    domains: [www.unsaidmind.com] # Render sends unsaidmind.com here too
     buildCommand: >-
-      npm ci --include=dev && APP_URL=$RENDER_EXTERNAL_URL npm run build && mkdir -p certs &&
+      npm ci --include=dev && npm run build && mkdir -p certs &&
       curl -fsSo certs/supabase.pem https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
-    startCommand: npm run db:migrate && APP_URL=$RENDER_EXTERNAL_URL npm start
+    startCommand: npm run db:migrate && npm start
     healthCheckPath: /api/health
     envVars:
       - { key: PREVIEW, value: "1" }
+      - { key: APP_URL, value: https://www.unsaidmind.com }
       - { key: NODE_VERSION, value: "24" }
       - { key: NODE_EXTRA_CA_CERTS, value: /opt/render/project/src/certs/supabase.pem }
       - { key: DATABASE_POOL, value: "5" }
