@@ -12,6 +12,7 @@ const copy = {
   forgot: { title: "Forgot your password?", line: "It happens. Tell us your email and we'll send you a link.", button: "Email me a link" },
   reset: { title: "Choose a new password", line: "", button: "Save password" },
 } as const;
+const tooMany = "That's a lot of tries in a row. Please wait a minute, then try again.";
 const problems: Record<string, string> = {
   EMAIL_NOT_VERIFIED: "Please confirm your email first. We've just sent you a new link.",
   INVALID_EMAIL_OR_PASSWORD: "That email and password don't match. Try again, or choose a new password below.",
@@ -33,7 +34,7 @@ export function AuthForm({ kind, next, token, google, email: byEmail = true, pro
   async function withGoogle() {
     setBusy(true); setError("");
     const res = await authClient.signIn.social({ provider: "google", callbackURL: next, errorCallbackURL: `/sign-in${q}` });
-    if (res.error) { setBusy(false); setError("We couldn't reach Google. Please try again."); }
+    if (res.error) { setBusy(false); setError(res.error.status === 429 ? tooMany : "We couldn't reach Google. Please try again."); }
   }
 
   async function submit(e: React.FormEvent) {
@@ -44,7 +45,7 @@ export function AuthForm({ kind, next, token, google, email: byEmail = true, pro
       : await authClient.resetPassword({ newPassword: password, token: token! });
     setBusy(false);
     if (res.error) {
-      setError(problems[res.error.code ?? ""] ?? (res.error.status === 503 ? "We're not open yet. Please come back soon." : res.error.status === 429 ? "That's a lot of tries in a row. Please wait a minute, then try again." : "Something went wrong on our side. Please try again."));
+      setError(problems[res.error.code ?? ""] ?? (res.error.status === 503 ? "We're not open yet. Please come back soon." : res.error.status === 429 ? tooMany : "Something went wrong on our side. Please try again."));
     } else if (kind === "in") location.assign(next);
     else if (kind === "up") setDone(`We've sent a link to ${email}. Open it and you're in.`);
     else if (kind === "forgot") setDone("If that address has an account, a link is on its way.");

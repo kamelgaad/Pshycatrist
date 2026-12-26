@@ -45,10 +45,13 @@ export const auth = betterAuth({
     enabled: true, storage: "database", window: 60, max: 60,
     customRules: {
       "/sign-in/email": { window: 60, max: 8 },
+      // There's no password to guess here, and many phones share one address.
+      "/sign-in/social": { window: 60, max: 60 },
       "/sign-up/email": { window: 3600, max: 10 },
       "/request-password-reset": { window: 3600, max: 5 },
     },
   },
+  onAPIError: { errorURL: `${process.env.APP_URL ?? "http://localhost:3000"}/sign-in` },
   advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"] } },
   plugins: [nextCookies()],
 });
