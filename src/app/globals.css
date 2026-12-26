@@ -379,3 +379,7 @@ button.cal-day { cursor: pointer; } .cal-day.was { background: var(--mist); } .c
   *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media (max-width: 360px) { .hero h1 { font-size: 2.2rem; } .beta-line { flex-direction: column; border-radius: 28px; } .beta-line input { min-height: 48px; } }
+
+.google { display: flex; align-items: center; justify-content: center; gap: 0.7rem; min-height: 3rem; padding: 0.6rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: #1f1f1f; font: inherit; font-weight: 500; cursor: pointer; }
+.google:hover { border-color: var(--sage); } .google:disabled { opacity: 0.6; cursor: default; } .google svg { width: 1.2rem; height: 1.2rem; }
+.or { display: flex; align-items: center; gap: 0.8rem; color: var(--muted); } .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }

@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { PREVIEW } from "./lib/preview";
+import { GOOGLE, PREVIEW } from "./lib/preview";
 
 const dev = process.env.NODE_ENV !== "production";
 
@@ -15,12 +15,13 @@ function cameThroughCloudflare(req: NextRequest) {
 export function proxy(req: NextRequest) {
   // Prices and licensing depend on the country header, so nobody may reach the
   // app except through Cloudflare, which is what sets it.
-  // A preview has no accounts, bookings or payments to protect, so it may be opened directly.
+  // A preview takes no bookings or payments, so it may be opened directly.
   if (!PREVIEW && !cameThroughCloudflare(req)) return new NextResponse("Forbidden", { status: 403 });
 
   const path = req.nextUrl.pathname;
   if (path.startsWith("/api/")) {
-    if (PREVIEW && req.method !== "GET") return NextResponse.json({ message: "We're not open yet. Please come back soon." }, { status: 503 });
+    const google = GOOGLE && ["/api/auth/sign-in/social", "/api/auth/sign-out"].includes(path);
+    if (PREVIEW && req.method !== "GET" && !google) return NextResponse.json({ message: "We're not open yet. Please come back soon." }, { status: 503 });
     const machine = path.startsWith("/api/webhooks/") || path.startsWith("/api/cron/");
     const origin = req.headers.get("origin");
     if (!machine && req.method !== "GET" && origin !== new URL(process.env.APP_URL!).origin) {
@@ -46,7 +47,8 @@ export function proxy(req: NextRequest) {
   headers.set("content-security-policy", csp);
   const res = NextResponse.next({ request: { headers } });
   res.headers.set("content-security-policy", csp);
-  if (PREVIEW) res.headers.set("x-robots-tag", "noindex");
+  // Search engines may list the real domain only, never the host's spare address with the same pages.
+  if (req.headers.get("host") !== new URL(process.env.APP_URL ?? "http://localhost:3000").host) res.headers.set("x-robots-tag", "noindex");
   return res;
 }
 

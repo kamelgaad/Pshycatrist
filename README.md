@@ -32,7 +32,7 @@ It starts with invented psychiatrists. Open http://localhost:3000/dev/screens to
 
 ## Preview
 
-`render.preview.yaml` puts one small service online before there is a domain. With `PREVIEW=1`, accounts, bookings and payments are closed and search engines are asked to stay away.
+`render.preview.yaml` puts one small service online before bookings open. With `PREVIEW=1`, email accounts, bookings and payments are closed. Google sign-in works once its two keys are set, Google Analytics once `GA_MEASUREMENT_ID` is, and search engines may list the public pages.
 
 ## Go live
 
@@ -46,7 +46,8 @@ It starts with invented psychiatrists. Open http://localhost:3000/dev/screens to
    - Create a Realtime TURN key.
    - Email Service: add the domain as a sending domain and make an API token with Email Sending: Edit. Emailing clients needs the Workers Paid plan.
 5. **Webhooks.** Point the payment company at `https://www.yourdomain/api/webhooks/dodo` (or `/razorpay`).
-6. **Google Analytics.** Set `GA_MEASUREMENT_ID`. It loads only on public pages, only after a visitor agrees.
+6. **Google sign-in.** In Google Cloud, make an OAuth web client whose redirect address is `https://www.yourdomain/api/auth/callback/google`, and set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
+7. **Google Analytics.** Set `GA_MEASUREMENT_ID`. It loads only on public pages, only after a visitor agrees.
 
 Keep `DATA_ENCRYPTION_KEY` somewhere safe outside Render. Without it, stored chats can't be read.
 

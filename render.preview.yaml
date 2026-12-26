@@ -18,5 +18,8 @@ services:
       - { key: NODE_EXTRA_CA_CERTS, value: /opt/render/project/src/certs/supabase.pem }
       - { key: DATABASE_POOL, value: "5" }
       - { key: DATABASE_URL, sync: false } # Supabase session pooler, ends with ?sslmode=verify-full
+      - { key: GA_MEASUREMENT_ID, sync: false } # starts with G-; analytics stays off without it
+      - { key: GOOGLE_CLIENT_ID, sync: false } # both keys open Google sign-in
+      - { key: GOOGLE_CLIENT_SECRET, sync: false }
       - { key: BETTER_AUTH_SECRET, generateValue: true }
       - { key: DATA_ENCRYPTION_KEY, generateValue: true }

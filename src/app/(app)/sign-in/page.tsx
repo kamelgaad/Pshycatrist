@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth-form";
+import { GOOGLE, PREVIEW } from "@/lib/preview";
 import { safeNext } from "@/lib/safe-next";
 export const metadata: Metadata = { title: "Sign in" };
 export default async function Page({ searchParams }: PageProps<"/sign-in">) {
-  return <div className="narrow page"><AuthForm kind="in" next={safeNext((await searchParams).next)} /></div>;
+  const q = await searchParams;
+  return <div className="narrow page"><AuthForm kind="in" next={safeNext(q.next)} google={GOOGLE} email={!(PREVIEW && GOOGLE)} problem={typeof q.error === "string" ? q.error : undefined} /></div>;
 }

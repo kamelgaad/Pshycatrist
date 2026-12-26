@@ -9,6 +9,10 @@ import { cache } from "react";
 import { BRAND } from "./brand";
 import { db, schema } from "./db";
 import { sendEmail } from "./email";
+import { GOOGLE } from "./preview";
+
+/** Google's tokens are only needed for the moment of signing in, so they are never stored. */
+const forgetTokens = async <T extends object>(account: T) => ({ data: { ...account, ...Object.fromEntries(["accessToken", "refreshToken", "idToken"].filter((k) => k in account).map((k) => [k, null])) } });
 
 export const auth = betterAuth({
   appName: BRAND.name,
@@ -30,6 +34,12 @@ export const auth = betterAuth({
     sendVerificationEmail: ({ user, url }) =>
       sendEmail(user.email, "Confirm your email", `Welcome to ${BRAND.name}. Confirm this address and you're in:\n${url}\n\nIf this wasn't you, you can ignore this email.`),
   },
+  // Only the name and email are asked for, and the photo is dropped. "select_account" stops a shared computer from picking someone for you.
+  socialProviders: GOOGLE ? { google: {
+    clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, prompt: "select_account",
+    mapProfileToUser: () => ({ image: undefined }),
+  } } : {},
+  databaseHooks: { account: { create: { before: forgetTokens }, update: { before: forgetTokens } } },
   session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
   rateLimit: {
     enabled: true, storage: "database", window: 60, max: 60,
