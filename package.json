@@ -1,0 +1,54 @@
+{
+  "name": "unsaidmind",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "next build",
+    "start": "next start",
+    "start:realtime": "node realtime/server.ts",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/migrate.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.36",
+    "@astryxdesign/theme-neutral": "^0.7.36",
+    "@aws-sdk/client-sesv2": "^3.1197.0",
+    "@electric-sql/pglite": "^0.6.4",
+    "@lucasmarkes/hairline": "^0.5.1",
+    "@stylexjs/stylex": "^0.19.2",
+    "better-auth": "^1.7.32",
+    "dodopayments": "^2.68.0",
+    "drizzle-orm": "^0.45.4",
+    "ioredis": "^6.2.0",
+    "next": "16.5.3",
+    "pino": "^10.4.0",
+    "postgres": "^4.4.0",
+    "razorpay": "^2.9.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "ws": "^8.23.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.36",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/ws": "^8.18.2",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

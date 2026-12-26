@@ -1,0 +1,81 @@
+# Render blueprint. Values marked `sync: false` are asked for when you create it.
+# To grow: raise numInstances on either web service. Nothing is kept in memory
+# that another copy would need.
+services:
+  - type: web
+    name: unsaidmind-web
+    runtime: node
+    region: singapore
+    plan: standard
+    numInstances: 1
+    buildCommand: >-
+      npm ci --include=dev && npm run build && mkdir -p certs &&
+      curl -fsSo certs/rds.pem https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem
+    preDeployCommand: npm run db:migrate
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_VERSION, value: "24" }
+      - { key: NODE_EXTRA_CA_CERTS, value: /opt/render/project/src/certs/rds.pem }
+      - { key: APP_URL, sync: false }             # https://www.yourdomain
+      - { key: SUPPORT_EMAIL, sync: false }
+      - { key: ADMIN_EMAILS, sync: false }
+      - { key: DATABASE_URL, sync: false }        # ends with ?sslmode=verify-full
+      - { key: DATA_ENCRYPTION_KEY, sync: false } # openssl rand -base64 32. Keep a copy offline.
+      - { key: BETTER_AUTH_SECRET, generateValue: true }
+      - { key: REALTIME_SECRET, generateValue: true }
+      - { key: CRON_SECRET, generateValue: true }
+      - { key: ORIGIN_SECRET, generateValue: true } # copy into the Cloudflare rule
+      - { key: REALTIME_PUBLIC_URL, sync: false }   # wss://live.yourdomain
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: unsaidmind-redis, property: connectionString }
+      - { key: TURN_KEY_ID, sync: false }
+      - { key: TURN_API_TOKEN, sync: false }
+      - { key: PAYMENT_PROVIDER, sync: false }      # dodo or razorpay
+      - { key: DODO_PAYMENTS_API_KEY, sync: false }
+      - { key: DODO_PAYMENTS_WEBHOOK_KEY, sync: false }
+      - { key: DODO_PAYMENTS_ENVIRONMENT, value: test_mode }
+      - { key: DODO_PRODUCT_ID, sync: false }
+      - { key: EMAIL_FROM, sync: false }
+      - { key: AWS_REGION, value: ap-southeast-1 }
+      - { key: AWS_ACCESS_KEY_ID, sync: false }
+      - { key: AWS_SECRET_ACCESS_KEY, sync: false }
+      - { key: GA_MEASUREMENT_ID, sync: false }
+
+  - type: web
+    name: unsaidmind-realtime
+    runtime: node
+    region: singapore
+    plan: starter
+    numInstances: 1
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run start:realtime
+    healthCheckPath: /health
+    envVars:
+      - { key: NODE_VERSION, value: "24" }
+      - key: APP_URL
+        fromService: { type: web, name: unsaidmind-web, envVarKey: APP_URL }
+      - key: REALTIME_SECRET
+        fromService: { type: web, name: unsaidmind-web, envVarKey: REALTIME_SECRET }
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: unsaidmind-redis, property: connectionString }
+
+  - type: cron
+    name: unsaidmind-sweep # lapsed holds, refund retries, reminders
+    runtime: node
+    region: singapore
+    plan: starter
+    schedule: "*/5 * * * *"
+    buildCommand: "true"
+    startCommand: 'curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/sweep"'
+    envVars:
+      - key: APP_URL
+        fromService: { type: web, name: unsaidmind-web, envVarKey: APP_URL }
+      - key: CRON_SECRET
+        fromService: { type: web, name: unsaidmind-web, envVarKey: CRON_SECRET }
+
+  - type: keyvalue
+    name: unsaidmind-redis
+    region: singapore
+    plan: starter
+    ipAllowList: [] # private network only

@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { Figtree, Newsreader } from "next/font/google";
+import { Footer, Header } from "@/components/frame";
+import { Providers } from "@/components/providers";
+import { BRAND } from "@/lib/brand";
+import "./globals.css";
+
+const face = Figtree({ variable: "--font-face", subsets: ["latin", "latin-ext"] });
+const display = Newsreader({ variable: "--font-display", subsets: ["latin", "latin-ext"], axes: ["opsz"] });
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
+  title: { default: `${BRAND.name}: ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
+  description: "Talk privately with a registered psychiatrist, by chat or video. 45 minutes, one to one. You don't need the right words.",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${face.variable} ${display.variable}`}><body><Providers>
+      <Header /><main id="main">{children}</main><Footer />
+    </Providers></body></html>
+  );
+}
