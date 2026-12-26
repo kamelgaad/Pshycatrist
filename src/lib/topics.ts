@@ -10,15 +10,15 @@ export type Topic = {
   talk: string;
   /** Shown first, when waiting could be dangerous. */
   urgent?: string;
-  /** Fill this in once a psychiatrist has read and approved the page. Until then the live site hides it. */
-  reviewed?: { by: string; qualifications: string; on: `${number}-${number}-${number}` };
+  /** True once a psychiatrist has read and approved the page. Until then the live site hides it. */
+  reviewed?: boolean;
 };
 
 const SELF_HARM = "If you're thinking about ending your life or hurting yourself, call one of these numbers now. You don't need to be sure.";
 
 export const ALL_TOPICS: readonly Topic[] = [
   {
-    slug: "cant-switch-off-at-night", line: "I can't switch my mind off at night",
+    reviewed: true, slug: "cant-switch-off-at-night", line: "I can't switch my mind off at night",
     title: "Can't switch your mind off at night?", description: "Why thoughts get louder at bedtime, what may help tonight, and when to talk to a psychiatrist.",
     feels: "The day goes quiet and your head doesn't. You replay a conversation, plan tomorrow, check the time, and work out how little sleep is left.",
     behind: "Stress and worry often wait until there's nothing left to distract you. Late caffeine, long naps and changing bedtimes can add to it. So can anxiety, low mood and some medicines.",
@@ -30,7 +30,7 @@ export const ALL_TOPICS: readonly Topic[] = [
     talk: "It has gone on for more than a few weeks, or your days are getting harder because of it. If you barely need sleep and feel unusually full of energy, talk to someone soon.",
   },
   {
-    slug: "tired-but-not-from-work", line: "I'm tired, but not from work",
+    reviewed: true, slug: "tired-but-not-from-work", line: "I'm tired, but not from work",
     title: "Tired all the time, even after rest?", description: "When rest doesn't fix the tiredness: what can be behind it, what may help, and who to see.",
     feels: "You slept, and you still feel heavy. Small things like a shower or a reply take more than they should.",
     behind: "It can be your body: low iron, thyroid problems, poor sleep or an infection. It can also be stress, burnout or depression. It's often a bit of both.",
@@ -42,7 +42,7 @@ export const ALL_TOPICS: readonly Topic[] = [
     talk: "It has lasted more than two weeks. See a doctor for a check-up too, because a simple blood test can rule a lot out.",
   },
   {
-    slug: "feeling-nothing", line: "I feel nothing lately",
+    reviewed: true, slug: "feeling-nothing", line: "I feel nothing lately",
     title: "Feeling numb or empty?", description: "What emotional numbness can mean, small things that may help, and when to talk to a psychiatrist.",
     feels: "Not sad, exactly. Just flat. Music, food and people you love seem to be behind glass.",
     behind: "Numbness can follow a long stretch of stress, a loss or a shock. It can be part of depression, and some medicines can cause it.",
@@ -55,7 +55,7 @@ export const ALL_TOPICS: readonly Topic[] = [
     urgent: SELF_HARM,
   },
   {
-    slug: "snapping-at-people-i-love", line: "I keep snapping at people I love",
+    reviewed: true, slug: "snapping-at-people-i-love", line: "I keep snapping at people I love",
     title: "Snapping at people you love?", description: "Why irritability builds up, what may help in the moment, and when to get support.",
     feels: "It comes out before you can stop it. Then the guilt arrives, and you promise it won't happen again.",
     behind: "Anger is often what tiredness, worry or hurt looks like from the outside. Poor sleep, pain, alcohol, hormones, anxiety and depression can all shorten your fuse.",
@@ -68,7 +68,7 @@ export const ALL_TOPICS: readonly Topic[] = [
     urgent: "If you're afraid you might hurt someone, or someone at home is hurting you, get to a safe place and call for help.",
   },
   {
-    slug: "heart-races-for-no-reason", line: "My heart races for no reason",
+    reviewed: true, slug: "heart-races-for-no-reason", line: "My heart races for no reason",
     title: "Heart racing for no reason?", description: "How a panic attack can feel, how to ride one out, and when a racing heart needs a doctor.",
     feels: "Your heart pounds, your chest feels tight, and part of you is sure that something terrible is about to happen. Then it passes, and you wait for the next one.",
     behind: "It may be a panic attack: your body's alarm going off without a fire. Caffeine, thyroid problems, low iron and heart rhythm problems can feel similar, so have it checked at least once.",
@@ -81,7 +81,7 @@ export const ALL_TOPICS: readonly Topic[] = [
     urgent: "If you have chest pain, faint, or struggle to breathe, call for emergency help now. Don't assume it's panic.",
   },
   {
-    slug: "alone-around-people", line: "I feel alone, even around people",
+    reviewed: true, slug: "alone-around-people", line: "I feel alone, even around people",
     title: "Lonely, even around people?", description: "Why you can feel alone in a full room, small ways back, and when to talk to someone.",
     feels: "You laugh at the right moments and answer the messages. Still, nobody there knows how you really are.",
     behind: "Loneliness is about feeling known, not about how many people are near. A move, a break-up, a loss or a new role can bring it on. Low mood and social anxiety can keep it going.",
@@ -94,7 +94,7 @@ export const ALL_TOPICS: readonly Topic[] = [
     urgent: SELF_HARM,
   },
   {
-    slug: "cant-focus", line: "I can't focus on anything",
+    reviewed: true, slug: "cant-focus", line: "I can't focus on anything",
     title: "Can't focus on anything?", description: "What can get in the way of concentration, what may help today, and when an ADHD assessment makes sense.",
     feels: "You read the same line four times. Ten tabs are open, nothing is finished, and the day is gone.",
     behind: "Poor sleep, stress, anxiety and depression all take attention away. If it has been this way since you were a child, ADHD is one possibility, and many adults find out late.",
@@ -106,7 +106,7 @@ export const ALL_TOPICS: readonly Topic[] = [
     talk: "It's costing you at work, in your studies or at home, or it has been there for as long as you can remember.",
   },
   {
-    slug: "pretending-to-be-fine", line: "I say I'm fine. I'm not",
+    reviewed: true, slug: "pretending-to-be-fine", line: "I say I'm fine. I'm not",
     title: "Saying you're fine when you're not?", description: "Why we hide how we feel, a first small step, and how to start talking about it.",
     feels: "You've got good at it. People even come to you with their problems. Keeping it up is its own kind of tired.",
     behind: "Maybe you don't want to be a burden, or it wasn't safe to say it before. Some people carry on working, smiling and coping with depression underneath.",

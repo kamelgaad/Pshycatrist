@@ -51,8 +51,7 @@ Two-factor sign-in for psychiatrists and admins, payouts to psychiatrists, days 
 
 ## "What's on your mind?" pages
 
-The text is in `src/lib/topics.ts`. A page is a draft until its `reviewed` field names the psychiatrist who checked it, for example
-`reviewed: { by: "Dr. A. Name", qualifications: "MD Psychiatry", on: "2027-01-15" }`. The live site and the sitemap leave drafts out.
+The text is in `src/lib/topics.ts`. A page is a draft until a psychiatrist has checked it and it has `reviewed: true`. The site says "Checked by a psychiatrist" and names nobody, so keep their written approval on file. After changing the text, have it checked again. The live site and the sitemap leave drafts out.
 Google Analytics is never loaded on these pages (`src/lib/counted.ts`).
 
 ## Blog

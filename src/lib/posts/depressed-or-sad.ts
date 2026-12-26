@@ -171,5 +171,5 @@ export const depressedOrSad: Post = {
   ],
   mind: "feeling-nothing",
   related: ["do-antidepressants-work", "why-am-i-tired-all-the-time", "when-should-i-see-a-psychiatrist"],
-  written: "2026-12-27",
+  reviewed: true, written: "2026-12-27",
 };

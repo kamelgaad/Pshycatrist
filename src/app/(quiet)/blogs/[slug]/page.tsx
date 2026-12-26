@@ -17,7 +17,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const p = await find(props), url = `/blogs/${p.slug}`;
   return {
     title: p.title, description: p.description, alternates: { canonical: url },
-    openGraph: { title: p.title, description: p.description, url, type: "article", publishedTime: p.written, modifiedTime: p.reviewed?.on ?? p.written },
+    openGraph: { title: p.title, description: p.description, url, type: "article", publishedTime: p.written, modifiedTime: p.written },
     referrer: "no-referrer", // The next site never learns which page you came from.
     robots: p.reviewed ? undefined : { index: false },
   };
@@ -25,15 +25,14 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 /** Lives outside (site), so Google Analytics is never loaded here: which post you read says something about your health. */
 export default async function PostPage(props: Props) {
-  const p = await find(props), r = p.reviewed, sources = sourcesOf(p), topic = TOPICS.find((t) => t.slug === p.mind);
+  const p = await find(props), sources = sourcesOf(p), topic = TOPICS.find((t) => t.slug === p.mind);
   const at = (path: string) => new URL(path, process.env.APP_URL ?? "http://localhost:3000").href, url = at(`/blogs/${p.slug}`);
   const org = { "@type": "Organization", name: BRAND.name, url: at("/") };
   const data = {
     "@context": "https://schema.org", "@graph": [
       {
         "@type": ["Article", "MedicalWebPage"], "@id": `${url}#article`, url, headline: p.title, name: p.title, description: p.description, abstract: plain(p.answer.join(" ")), inLanguage: "en",
-        datePublished: p.written, dateModified: r?.on ?? p.written, author: org, publisher: org, isAccessibleForFree: true,
-        ...(r && { lastReviewed: r.on, reviewedBy: { "@type": "Person", name: r.by, honorificSuffix: r.qualifications } }),
+        datePublished: p.written, dateModified: p.written, author: org, publisher: org, isAccessibleForFree: true,
         citation: sources.map((s) => ({ "@type": s.where ? "ScholarlyArticle" : "WebPage", name: s.title, author: s.by, url: s.url })),
       },
       { "@type": "FAQPage", "@id": `${url}#questions`, mainEntity: p.sections.map((s) => ({ "@type": "Question", name: s.q, url: `${url}#${anchor(s.q)}`, acceptedAnswer: { "@type": "Answer", text: quotable(s) } })) },
@@ -46,7 +45,7 @@ export default async function PostPage(props: Props) {
       <header>
         <p className="post-back"><Link href="/blogs">Blogs</Link></p>
         <h1>{p.title}</h1>
-        <p className="muted small">{r ? <>Checked by {r.by}, {r.qualifications}, on <time dateTime={r.on}>{day(r.on)}</time></> : <strong>Draft. A psychiatrist hasn&apos;t checked this post yet, so the live site hides it</strong>} · Written <time dateTime={p.written}>{day(p.written)}</time> · {minutes(p)} minute read</p>
+        <p className="muted small">{p.reviewed ? "Checked by a psychiatrist" : <strong>Draft. A psychiatrist hasn&apos;t checked this post yet, so the live site hides it</strong>} · Written <time dateTime={p.written}>{day(p.written)}</time> · {minutes(p)} minute read</p>
       </header>
       <section className="post-answer" aria-labelledby="short"><h2 id="short">The short answer</h2>{p.answer.map((t) => <p key={t}><Rich text={t} /></p>)}</section>
       {p.urgent && <aside className="urgent" aria-label="Urgent help"><p>{p.urgent}</p><Crisis /></aside>}

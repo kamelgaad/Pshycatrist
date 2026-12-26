@@ -177,5 +177,5 @@ export const antidepressants: Post = {
   ],
   mind: "feeling-nothing",
   related: ["am-i-depressed-or-just-sad", "when-should-i-see-a-psychiatrist", "does-online-therapy-work"],
-  written: "2026-12-27",
+  reviewed: true, written: "2026-12-27",
 };

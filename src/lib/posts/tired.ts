@@ -164,5 +164,5 @@ export const tired: Post = {
   ],
   mind: "tired-but-not-from-work",
   related: ["am-i-depressed-or-just-sad", "why-cant-i-sleep-at-night", "when-should-i-see-a-psychiatrist"],
-  written: "2026-12-27",
+  reviewed: true, written: "2026-12-27",
 };

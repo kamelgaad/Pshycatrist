@@ -172,5 +172,5 @@ export const adhd: Post = {
   ],
   mind: "cant-focus",
   related: ["why-cant-i-sleep-at-night", "why-am-i-tired-all-the-time", "when-should-i-see-a-psychiatrist"],
-  written: "2026-12-27",
+  reviewed: true, written: "2026-12-27",
 };

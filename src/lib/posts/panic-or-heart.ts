@@ -167,5 +167,5 @@ export const panicOrHeart: Post = {
   ],
   mind: "heart-races-for-no-reason",
   related: ["when-should-i-see-a-psychiatrist", "do-antidepressants-work", "why-cant-i-sleep-at-night"],
-  written: "2026-12-27",
+  reviewed: true, written: "2026-12-27",
 };

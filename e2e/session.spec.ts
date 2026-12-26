@@ -179,7 +179,8 @@ test("a blog post answers questions and shows where each number comes from", asy
   await expect(page.locator(".cite").first()).toHaveAttribute("href", /^https:\/\//);
   const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
   expect(data["@graph"][1].mainEntity.length).toBe(await page.locator(".post-body h2[id]:not(#limits)").count());
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page.getByText("Checked by a psychiatrist")).toBeVisible();
+  await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
   expect((await page.goto("/blogs/nope"))!.status()).toBe(404);
 });
 

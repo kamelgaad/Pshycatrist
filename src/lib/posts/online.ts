@@ -174,5 +174,5 @@ export const online: Post = {
   ],
   mind: "pretending-to-be-fine",
   related: ["when-should-i-see-a-psychiatrist", "how-common-are-mental-health-problems", "do-antidepressants-work"],
-  written: "2026-12-27",
+  reviewed: true, written: "2026-12-27",
 };

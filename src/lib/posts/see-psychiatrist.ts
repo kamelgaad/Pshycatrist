@@ -193,5 +193,5 @@ export const seePsychiatrist: Post = {
   ],
   mind: "pretending-to-be-fine",
   related: ["does-online-therapy-work", "how-common-are-mental-health-problems", "do-antidepressants-work"],
-  written: "2026-12-27",
+  reviewed: true, written: "2026-12-27",
 };

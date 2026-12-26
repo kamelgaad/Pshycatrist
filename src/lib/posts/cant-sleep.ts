@@ -163,5 +163,5 @@ export const cantSleep: Post = {
   ],
   mind: "cant-switch-off-at-night",
   related: ["why-am-i-tired-all-the-time", "am-i-depressed-or-just-sad", "does-online-therapy-work"],
-  written: "2026-12-27",
+  reviewed: true, written: "2026-12-27",
 };

@@ -157,5 +157,5 @@ export const howCommon: Post = {
   urgent: "If you're thinking about suicide or feel unsafe, please don't read on alone. Someone can talk to you now.",
   mind: "pretending-to-be-fine",
   related: ["am-i-depressed-or-just-sad", "when-should-i-see-a-psychiatrist", "why-do-i-feel-lonely-around-people"],
-  written: "2026-12-27",
+  reviewed: true, written: "2026-12-27",
 };

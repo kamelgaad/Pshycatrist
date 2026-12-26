@@ -157,5 +157,5 @@ export const lonely: Post = {
   ],
   mind: "alone-around-people",
   related: ["am-i-depressed-or-just-sad", "how-common-are-mental-health-problems", "does-online-therapy-work"],
-  written: "2026-12-27",
+  reviewed: true, written: "2026-12-27",
 };

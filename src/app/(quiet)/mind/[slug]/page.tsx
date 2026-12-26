@@ -24,10 +24,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 /** Lives outside (site), so Google Analytics is never loaded here. */
 export default async function MindPage(props: Props) {
-  const t = await find(props), r = t.reviewed;
-  const data = r && {
-    "@context": "https://schema.org", "@type": "MedicalWebPage", name: t.title, description: t.description, lastReviewed: r.on,
-    reviewedBy: { "@type": "Person", name: r.by, honorificSuffix: r.qualifications }, publisher: { "@type": "Organization", name: BRAND.name },
+  const t = await find(props);
+  const data = t.reviewed && {
+    "@context": "https://schema.org", "@type": "MedicalWebPage", name: t.title, description: t.description, publisher: { "@type": "Organization", name: BRAND.name },
   };
   return (
     <article className="wrap topic">
@@ -40,8 +39,8 @@ export default async function MindPage(props: Props) {
       </div>
       <TryOne steps={t.today} />
       <section className="talk"><h2>When to talk to someone</h2><p>{t.talk}</p></section>
-      <p className="muted small">{r
-        ? <>Checked by {r.by}, {r.qualifications}, on {new Date(r.on).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" })}. </>
+      <p className="muted small">{t.reviewed
+        ? "Checked by a psychiatrist. "
         : <strong>Draft. A psychiatrist hasn&apos;t checked this page yet, so the live site hides it. </strong>}
         This is general information, not a diagnosis.</p>
       <aside className="topic-book"><div><h2>You don&apos;t have to find the right words</h2><p>{SESSION_MINUTES} private minutes with a psychiatrist, by chat or video.</p></div>

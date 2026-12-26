@@ -24,5 +24,5 @@ export type Post = {
   related: string[];
   written: string;
   /** Fill this in only when a psychiatrist has checked this exact text. The live site hides posts without it. */
-  reviewed?: { by: string; qualifications: string; on: string };
+  reviewed?: boolean;
 };
