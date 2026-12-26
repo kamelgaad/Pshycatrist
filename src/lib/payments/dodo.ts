@@ -16,7 +16,7 @@ const client = () => new DodoPayments({
  * amount and currency, and lock both so the buyer can't change them.
  */
 export const dodo: PaymentProvider = {
-  id: "dodo",
+  id: "dodo", inline: true,
   async createCheckout(i) {
     const s = await client().checkoutSessions.create({
       product_cart: [{ product_id: process.env.DODO_PRODUCT_ID!, quantity: 1, amount: i.amountMinor }],
@@ -25,7 +25,13 @@ export const dodo: PaymentProvider = {
       customer: { email: i.customer.email, name: i.customer.name },
       metadata: { booking_id: i.bookingId },
       return_url: i.returnUrl,
-      feature_flags: { allow_currency_selection: false, allow_customer_editing_country: false, allow_discount_code: false },
+      feature_flags: { allow_currency_selection: false, allow_customer_editing_country: false, allow_customer_editing_email: false, allow_discount_code: false,
+        allow_phone_number_collection: false, allow_tax_id: false },
+      // Our page shows the summary, so the form leaves its own out and takes our colours.
+      customization: { show_order_details: false, theme: "light", theme_config: { radius: "16px", light: {
+        bg_primary: "#fffefc", bg_secondary: "#fcf9f6", border_primary: "#85898a", border_secondary: "#e2dfd9", input_focus_border: "#455d47",
+        button_primary: "#455d47", button_primary_hover: "#384c3a", button_text_primary: "#ffffff", text_primary: "#1f2423", text_secondary: "#62676a", text_error: "#96443a",
+      } } },
     });
     if (!s.checkout_url) throw new Error("Dodo returned no checkout URL");
     return { checkoutId: s.session_id, url: s.checkout_url };

@@ -13,7 +13,9 @@ export default function Privacy() {
       <h2>Who can read a session</h2>
       <p>You and the psychiatrist you booked. Nothing on this site lets our team open your notes, messages, files or reports. If someone&apos;s life is in danger, your psychiatrist may need to tell someone who can help. Psychiatrists may also keep their own clinical records, as their medical council requires.</p>
       <h2>Who else is involved</h2>
-      <p>Render runs the site, Supabase stores the data, Cloudflare protects and delivers the site and sends our emails, and our payment company takes your payment. We never see your card number, and we don&apos;t share anything about your health for advertising.</p>
+      <p>Render runs the site, Supabase stores the data, Cloudflare protects the site, Resend sends our emails, and our payment company takes your payment. We never see your card number, and we don&apos;t share anything about your health for advertising.</p>
+      <h2>Keeping bots out</h2>
+      <p>When you sign up, sign in or reset a password by email, Cloudflare Turnstile checks that you&apos;re a person. To do that, Cloudflare looks at your IP address and details of your browser. It never sees what you type.</p>
       <h2>Signing in with Google</h2>
       <p>It&apos;s optional. If you use it, Google tells us your name and email, and knows you signed in to this site. We don&apos;t keep your Google photo, and we tell Google nothing about your bookings or sessions.</p>
       <h2>Analytics</h2>

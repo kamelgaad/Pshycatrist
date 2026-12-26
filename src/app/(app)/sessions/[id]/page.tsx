@@ -17,8 +17,8 @@ import { reportFor } from "@/lib/report";
 
 export const metadata: Metadata = { title: "Session" };
 
-export default async function Session({ params }: PageProps<"/sessions/[id]">) {
-  const { id } = await params;
+export default async function Session({ params, searchParams }: PageProps<"/sessions/[id]">) {
+  const { id } = await params, { status } = await searchParams;
   const viewer = await requireViewer(`/sessions/${id}`);
   const row = await bookingFor(id, viewer.id);
   if (!row) notFound();
@@ -28,6 +28,7 @@ export default async function Session({ params }: PageProps<"/sessions/[id]">) {
   if (b.status === "held") return <div className="narrow page"><div className="panel stack">
     <h1>Waiting for your payment</h1><p>If you&apos;ve just paid, give it a few seconds. This page updates by itself.</p>
     <p className="muted">We&apos;re keeping your time for you until <LocalTime iso={b.holdExpiresAt.toISOString()} as="time" />.</p><Reload seconds={4} />
+    {payment.checkoutUrl && status !== "succeeded" && status !== "processing" && <p>{status === "failed" && "That payment didn't go through, and you haven't been charged. "}<Link href={`/pay/${b.id}`}>{status === "failed" ? "Try again" : "Haven't paid yet? Go to payment"}</Link></p>}
   </div></div>;
 
   if (b.status !== "confirmed" || payment.status !== "paid") return <div className="narrow page"><div className="panel stack">

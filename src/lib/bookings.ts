@@ -122,8 +122,8 @@ export async function createBooking(input: {
       customer: { name: client.name, email: client.email },
       returnUrl: `${process.env.APP_URL}/sessions/${id}`, expiresAt: holdExpiresAt,
     });
-    await db.update(payment).set({ checkoutId: checkout.checkoutId }).where(eq(payment.bookingId, id));
-    return { bookingId: id, url: checkout.url };
+    await db.update(payment).set({ checkoutId: checkout.checkoutId, checkoutUrl: checkout.url }).where(eq(payment.bookingId, id));
+    return { bookingId: id, url: provider.inline ? `/pay/${id}` : checkout.url };
   } catch (err) {
     log.error({ err, bookingId: id }, "checkout creation failed");
     await db.update(booking).set({ status: "expired" }).where(eq(booking.id, id));

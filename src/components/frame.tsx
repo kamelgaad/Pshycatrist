@@ -3,7 +3,7 @@ import { getViewer } from "@/lib/auth";
 import { BRAND } from "@/lib/brand";
 import { crisisLine } from "@/lib/crisis";
 import { getCountry } from "@/lib/geo";
-import { GOOGLE, PREVIEW } from "@/lib/preview";
+import { EMAIL, GOOGLE, PREVIEW } from "@/lib/preview";
 import { TOPICS } from "@/lib/topics";
 import { Menu } from "./menu";
 
@@ -27,7 +27,7 @@ export async function Header() {
     <>
       <a className="skip" href="#main">Skip to content</a>
       {process.env.NODE_ENV !== "production" && <Link className="devbar" href="/dev/screens">Demo. See every screen</Link>}
-      {PREVIEW && <p className="devbar">Preview. {GOOGLE ? "Bookings" : "Accounts and bookings"} aren&apos;t open yet.</p>}
+      {PREVIEW && <p className="devbar">Preview. {GOOGLE || EMAIL ? "Bookings" : "Accounts and bookings"} aren&apos;t open yet.</p>}
       <header className="top"><nav className="wrap" aria-label="Main">
         <Link className="logo" href="/"><Mark />{BRAND.name}</Link>
         <span className="links">

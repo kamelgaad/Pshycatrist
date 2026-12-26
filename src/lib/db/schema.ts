@@ -122,6 +122,7 @@ export const payment = pgTable("payment", {
   bookingId: text("booking_id").notNull().unique().references(() => booking.id),
   provider: text("provider").notNull(),
   checkoutId: text("checkout_id"),
+  checkoutUrl: text("checkout_url"),
   providerPaymentId: text("provider_payment_id"),
   status: paymentStatus("status").notNull().default("pending"),
   currency: text("currency").notNull(),

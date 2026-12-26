@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { GOOGLE, PREVIEW } from "./lib/preview";
+import { openInPreview, PREVIEW } from "./lib/preview";
 
 const dev = process.env.NODE_ENV !== "production";
 
@@ -20,8 +20,7 @@ export function proxy(req: NextRequest) {
 
   const path = req.nextUrl.pathname;
   if (path.startsWith("/api/")) {
-    const google = GOOGLE && ["/api/auth/sign-in/social", "/api/auth/sign-out"].includes(path);
-    if (PREVIEW && req.method !== "GET" && !google) return NextResponse.json({ message: "We're not open yet. Please come back soon." }, { status: 503 });
+    if (PREVIEW && req.method !== "GET" && !openInPreview(path)) return NextResponse.json({ message: "We're not open yet. Please come back soon." }, { status: 503 });
     const machine = path.startsWith("/api/webhooks/") || path.startsWith("/api/cron/");
     const origin = req.headers.get("origin");
     if (!machine && req.method !== "GET" && origin !== new URL(process.env.APP_URL!).origin) {
@@ -30,6 +29,8 @@ export function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
+  // The payment company's form may load on the payment page and nowhere else.
+  const pay = path.startsWith("/pay/") ? " https://*.dodopayments.com" : "";
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const ga = "https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com";
   const csp = [
@@ -39,7 +40,8 @@ export function proxy(req: NextRequest) {
     `img-src 'self' data: blob: ${ga}`,
     "font-src 'self' data:",
     "media-src 'self' blob:",
-    `connect-src 'self' ${process.env.REALTIME_PUBLIC_URL ?? ""} ${ga}${dev ? " ws:" : ""}`,
+    `connect-src 'self' ${process.env.REALTIME_PUBLIC_URL ?? ""} ${ga}${pay}${dev ? " ws:" : ""}`,
+    `frame-src 'self' https://challenges.cloudflare.com${pay}`,
     "frame-ancestors 'none'", "base-uri 'self'", "object-src 'none'", "form-action 'self'",
   ].join("; ");
   const headers = new Headers(req.headers);

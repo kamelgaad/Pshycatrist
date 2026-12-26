@@ -37,8 +37,9 @@ services:
       - { key: DODO_PAYMENTS_ENVIRONMENT, value: test_mode }
       - { key: DODO_PRODUCT_ID, sync: false }
       - { key: EMAIL_FROM, sync: false }
-      - { key: CLOUDFLARE_ACCOUNT_ID, sync: false }
-      - { key: CLOUDFLARE_EMAIL_TOKEN, sync: false }
+      - { key: RESEND_API_KEY, sync: false }
+      - { key: TURNSTILE_SITE_KEY, sync: false }
+      - { key: TURNSTILE_SECRET_KEY, sync: false }
       - { key: GA_MEASUREMENT_ID, sync: false }
       - { key: GOOGLE_CLIENT_ID, sync: false }
       - { key: GOOGLE_CLIENT_SECRET, sync: false }

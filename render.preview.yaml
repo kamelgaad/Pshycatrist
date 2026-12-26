@@ -21,5 +21,9 @@ services:
       - { key: GA_MEASUREMENT_ID, sync: false } # starts with G-; analytics stays off without it
       - { key: GOOGLE_CLIENT_ID, sync: false } # both keys open Google sign-in
       - { key: GOOGLE_CLIENT_SECRET, sync: false }
+      - { key: RESEND_API_KEY, sync: false } # these four open email and password accounts
+      - { key: EMAIL_FROM, sync: false }
+      - { key: TURNSTILE_SITE_KEY, sync: false }
+      - { key: TURNSTILE_SECRET_KEY, sync: false }
       - { key: BETTER_AUTH_SECRET, generateValue: true }
       - { key: DATA_ENCRYPTION_KEY, generateValue: true }

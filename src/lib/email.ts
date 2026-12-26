@@ -13,13 +13,13 @@ export async function sendEmail(to: string, subject: string, text: string) {
     console.log(`\n[dev email] to ${to}\n  ${subject}\n  ${text.replaceAll("\n", "\n  ")}\n`);
     return;
   }
-  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/email/sending/send`, {
+  const res = await fetch("https://api.resend.com/emails", {
     method: "POST", signal: AbortSignal.timeout(10_000),
-    headers: { authorization: `Bearer ${process.env.CLOUDFLARE_EMAIL_TOKEN}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: { address: from, name: BRAND.name }, to, subject, text }),
+    headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ from: `${BRAND.name} <${from}>`, to: [to], subject, text }),
   });
   // The reply can repeat the address, so only the status goes in the error.
-  if (!res.ok) throw new Error(`Cloudflare Email answered ${res.status}`);
+  if (!res.ok) throw new Error(`Resend answered ${res.status}`);
 }
 
 /** For notices that must not undo the work that triggered them. */

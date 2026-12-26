@@ -32,7 +32,7 @@ It starts with invented psychiatrists. Open http://localhost:3000/dev/screens to
 
 ## Preview
 
-`render.preview.yaml` puts one small service online before bookings open. With `PREVIEW=1`, email accounts, bookings and payments are closed. Google sign-in works once its two keys are set, Google Analytics once `GA_MEASUREMENT_ID` is, and search engines may list the public pages.
+`render.preview.yaml` puts one small service online before bookings open. With `PREVIEW=1`, bookings and payments are closed. Google sign-in works once its two keys are set, email and password accounts once `RESEND_API_KEY`, `EMAIL_FROM`, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are, Google Analytics once `GA_MEASUREMENT_ID` is, and search engines may list the public pages.
 
 ## Go live
 
@@ -44,7 +44,6 @@ It starts with invented psychiatrists. Open http://localhost:3000/dev/screens to
    - Add a request header transform rule on `www` that sets `x-origin-secret` to `ORIGIN_SECRET`. Until then the site answers 403.
    - Turn on IP Geolocation: prices depend on it.
    - Create a Realtime TURN key.
-   - Email Service: add the domain as a sending domain and make an API token with Email Sending: Edit. Emailing clients needs the Workers Paid plan.
 5. **Webhooks.** Point the payment company at `https://www.yourdomain/api/webhooks/dodo` (or `/razorpay`).
 6. **Google sign-in.** In Google Cloud, make an OAuth web client whose redirect address is `https://www.yourdomain/api/auth/callback/google`, and set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 7. **Google Analytics.** Set `GA_MEASUREMENT_ID`. It loads only on public pages, only after a visitor agrees.

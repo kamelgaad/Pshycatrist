@@ -7,6 +7,8 @@ export type PaidEvent = {
 };
 export interface PaymentProvider {
   id: string;
+  /** The payment form sits inside our own /pay page instead of on the company's site. */
+  inline?: true;
   createCheckout(input: CheckoutInput): Promise<{ checkoutId: string; url: string }>;
   /** Checks the signature. Throws if it is wrong; returns null for events we don't act on. */
   readWebhook(rawBody: string, headers: Headers): Promise<PaidEvent | null>;
