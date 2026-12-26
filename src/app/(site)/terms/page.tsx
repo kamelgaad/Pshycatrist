@@ -10,7 +10,7 @@ export default function Terms() {
       <h2>Not for emergencies</h2>
       <p>If you or someone else is in danger, call your local emergency number now. Please don&apos;t wait for a session.</p>
       <h2>Refunds</h2>
-      <p>Cancel 24 hours or more before the start and you get all your money back. After that we can&apos;t refund the session, because your psychiatrist has kept that time for you. If your psychiatrist cancels, or you pay for a time that has just been taken, you get everything back automatically.</p>
+      <p>Cancel 24 hours or more before the start and you get all your money back. After that we can&apos;t refund the session, because your psychiatrist has kept that time for you. If your psychiatrist cancels, or we can&apos;t find one for the time you picked, you get everything back automatically.</p>
       <h2>Limits of online care</h2>
       <p>Your psychiatrist may decide that you need to be seen in person. Some medicines can&apos;t be prescribed online.</p>
       <h2>Complaints</h2>

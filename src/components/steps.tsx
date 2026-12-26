@@ -7,7 +7,7 @@ export function Steps() {
       <h2 id="goes">How it goes</h2>
       <ol>
         <li><h3>Pick a time</h3><p>Chat or video, whenever suits you.</p></li>
-        <li><h3>We find your psychiatrist</h3><p>Someone registered, checked by us and free then. You&apos;ll see who they are as soon as you&apos;ve booked.</p></li>
+        <li><h3>We find your psychiatrist</h3><p>Someone registered, checked by us and free then. We email you as soon as that&apos;s set, and you&apos;ll see who they are before you meet.</p></li>
         <li><h3>Start anywhere</h3><p>You have {SESSION_MINUTES} minutes. &ldquo;I don&apos;t know where to start&rdquo; is a good first line.</p></li>
       </ol>
     </section>

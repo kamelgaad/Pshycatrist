@@ -10,14 +10,14 @@ const groups: { title: string; hint: string; items: [who: Who, path: string, nam
   { title: "What a client sees", hint: "You'll be signed in as Maya, an invented client.", items: [
     ["client", "/sessions", "Dashboard", "Next session, calendar, reports"], ["fresh", "/sessions", "Dashboard on day one", "Before the first booking"],
     ["client", "/book", "Book a session", "Pick chat or video, a day and a time"], ["client", `/dev/pay/${DEMO.paying}`, "Payment", "A stand-in until your payment company is connected"],
-    ["client", s(DEMO.soon), "After booking", "The waiting page before a session"], ["client", s(DEMO.chat), "Chat session", "Live now"],
+    ["client", s(DEMO.finding), "After booking", "While your team chooses the psychiatrist"], ["client", s(DEMO.soon), "Psychiatrist chosen", "The waiting page before a session"], ["client", s(DEMO.chat), "Chat session", "Live now"],
     ["client", s(DEMO.video), "Video session", "Live now. Allow your camera"], ["client", s(DEMO.report), "After the session", "The report and old messages"],
     ["client", s(DEMO.cancelled), "Cancelled session", "With the refund message"] ] },
   { title: "What a psychiatrist sees", hint: "You'll be signed in as Dr. Asha or Dr. Nikhil, both invented.", items: [
     ["asha", "/sessions", "Dashboard", "Sessions, and reports to write"], ["asha", s(DEMO.toWrite), "Write a report", "What you write appears for Maya"],
     ["asha", s(DEMO.chat), "Chat session", "The other side of Maya's chat"], ["nikhil", s(DEMO.video), "Video session", "The other side of Maya's call"],
-    ["asha", "/practice", "Weekly hours", "When clients can be booked in"], ["fresh", "/practice", "Apply to join", "The form for new psychiatrists"] ] },
-  { title: "What your team sees", hint: "You'll be signed in as the admin.", items: [["admin", "/admin", "Review psychiatrists", "Approve, reject or suspend"]] },
+    ["asha", "/practice", "Weekly hours", "When your team should give you sessions"], ["fresh", "/practice", "Apply to join", "The form for new psychiatrists"] ] },
+  { title: "What your team sees", hint: "You'll be signed in as the admin.", items: [["admin", "/admin", "Team", "Give sessions to psychiatrists, and approve new ones"]] },
 ];
 
 async function open(form: FormData) {

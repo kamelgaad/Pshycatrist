@@ -26,7 +26,7 @@ export default async function Sessions() {
   const rows = (await listFor(and(or(eq(booking.status, "confirmed"), eq(booking.status, "cancelled")),
     or(eq(booking.clientId, viewer.id), viewer.practice ? eq(booking.psychiatristId, viewer.practice.id) : undefined)))).map((r) => {
     const mine = r.booking.clientId === viewer.id, cancelled = r.booking.status === "cancelled", access = sessionAccess(r.booking);
-    return { ...r.booking, ...r, mine, cancelled, access, who: mine ? r.doctorName : r.clientName, ahead: !cancelled && access !== "ended" };
+    return { ...r.booking, ...r, mine, cancelled, access, who: mine ? r.doctorName ?? (cancelled ? "Your session" : "We're choosing your psychiatrist") : r.clientName, ahead: !cancelled && access !== "ended" };
   });
   const ahead = rows.filter((r) => r.ahead).reverse(), [next, ...later] = ahead;
   const past = rows.filter((r) => !r.ahead), toWrite = past.filter((r) => !r.mine && !r.cancelled && !r.reportAt), reports = rows.filter((r) => r.reportAt);

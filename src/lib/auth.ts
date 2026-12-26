@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { admins } from "./admins";
 import { BRAND } from "./brand";
 import { db, schema } from "./db";
 import { sendEmail } from "./email";
@@ -76,8 +77,6 @@ export const auth = betterAuth({
   disabledPaths: ["/sign-in/email-otp", "/email-otp/check-verification-otp", "/email-otp/request-password-reset", "/forget-password/email-otp",
     "/email-otp/reset-password", "/email-otp/request-email-change", "/email-otp/change-email"],
 });
-
-const admins = () => (process.env.ADMIN_EMAILS ?? "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
 
 /** The signed-in person and what they may do. Roles are read fresh on every request. */
 export const getViewer = cache(async () => {

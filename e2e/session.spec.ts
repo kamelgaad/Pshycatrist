@@ -70,7 +70,7 @@ test("book, pay, then meet by video and chat", async ({ browser }) => {
 test("cancel a future chat session", async ({ browser }) => {
   const client = await signIn(browser, "client@demo.test", "/book");
   await book(client, "later", "Chat");
-  await expect(client.getByText("The room opens 10 minutes before")).toBeVisible();
+  await expect(client.getByText("choosing your psychiatrist now")).toBeVisible();
   await client.getByRole("button", { name: "Cancel this session" }).click();
   await expect(client.getByText("This session was cancelled")).toBeVisible();
   await expect(client.getByText("on its way back to you")).toBeVisible();

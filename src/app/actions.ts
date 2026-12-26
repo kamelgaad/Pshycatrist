@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { getViewer } from "@/lib/auth";
-import { BookingError, bookingFor, cancelBooking, sessionAccess } from "@/lib/bookings";
+import { assign, BookingError, bookingFor, cancelBooking, sessionAccess } from "@/lib/bookings";
 import { SESSION_MINUTES } from "@/lib/brand";
 import { db, schema } from "@/lib/db";
 import { trySendEmail } from "@/lib/email";
@@ -85,6 +85,17 @@ export async function writeReport(id: string, input: unknown): Promise<Result> {
   return { ok: true, message: `Saved. ${row.client.name} can read it now.` };
 }
 
+export async function assignSession(_: Result | null, form: FormData): Promise<Result> {
+  const viewer = await getViewer();
+  if (!viewer?.isAdmin) return fail("Not allowed.");
+  const input = z.object({ id: z.string().min(1), psychiatristId: z.string().min(1) }).safeParse(Object.fromEntries(form));
+  if (!input.success) return fail("Please choose someone first.");
+  try { await assign(input.data.id, input.data.psychiatristId, viewer.id); }
+  catch (err) { if (err instanceof BookingError) return fail(err.message); throw err; }
+  revalidatePath("/admin");
+  return { ok: true, message: "Done. We've emailed them both." };
+}
+
 export async function reviewPsychiatrist(form: FormData) {
   const viewer = await getViewer();
   if (!viewer?.isAdmin) throw new Error("Not allowed");
@@ -94,7 +105,7 @@ export async function reviewPsychiatrist(form: FormData) {
   await db.insert(schema.auditLog).values({ actorId: viewer.id, action: `psychiatrist.${status}`, target: id });
   const person = row && await db.query.user.findFirst({ where: eq(schema.user.id, row.userId) });
   if (person) await trySendEmail(person.email, "Your application was reviewed", status === "approved"
-    ? `You're approved. Set your weekly hours to start taking bookings:\n${process.env.APP_URL}/practice`
+    ? `You're approved. Set your weekly hours, so we know when to give you sessions:\n${process.env.APP_URL}/practice`
     : `The status of your profile is now: ${status}. Reply to this email if you have questions.`);
   revalidatePath("/admin");
 }

@@ -11,8 +11,8 @@ describe("slots", () => {
   it("turns local hours into instants", () => {
     expect(generateSlots({ ...base, now }).map((d) => d.toISOString())).toEqual(["2027-01-04T04:30:00.000Z", "2027-01-04T05:30:00.000Z", "2027-01-04T06:30:00.000Z"]);
   });
-  it("needs two hours' notice", () => {
-    expect(generateSlots({ ...base, now: new Date("2027-01-04T04:00:00Z") })).toHaveLength(1);
+  it("needs four hours' notice", () => {
+    expect(generateSlots({ ...base, now: new Date("2027-01-04T02:00:00Z") })).toHaveLength(1);
   });
   it("leaves out taken times", () => {
     const busy = [{ startsAt: new Date("2027-01-04T05:30:00Z"), endsAt: new Date("2027-01-04T06:15:00Z") }];

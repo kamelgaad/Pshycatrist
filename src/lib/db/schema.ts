@@ -97,7 +97,11 @@ export const availability = pgTable("availability", {
 export const booking = pgTable("booking", {
   id: id(),
   clientId: text("client_id").notNull().references(() => user.id),
-  psychiatristId: text("psychiatrist_id").notNull().references(() => psychiatrist.id),
+  /** Empty until the team gives the session to someone. */
+  psychiatristId: text("psychiatrist_id").references(() => psychiatrist.id),
+  /** What the client asked for, to help the team choose. */
+  language: text("language"),
+  someoneNew: boolean("someone_new").notNull().default(false),
   startsAt: ts("starts_at").notNull(),
   endsAt: ts("ends_at").notNull(),
   mode: sessionMode("mode").notNull(),

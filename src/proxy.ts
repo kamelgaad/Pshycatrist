@@ -20,7 +20,7 @@ export function proxy(req: NextRequest) {
 
   const path = req.nextUrl.pathname;
   if (path.startsWith("/api/")) {
-    if (PREVIEW && req.method !== "GET" && !openInPreview(path)) return NextResponse.json({ message: "We're not open yet. Please come back soon." }, { status: 503 });
+    if (PREVIEW && req.method !== "GET" && !openInPreview(path)) return NextResponse.json({ message: "We're not open yet. Please come back soon.", error: "Bookings aren't open yet, so you haven't been charged. Please come back soon." }, { status: 503 });
     const machine = path.startsWith("/api/webhooks/") || path.startsWith("/api/cron/");
     const origin = req.headers.get("origin");
     if (!machine && req.method !== "GET" && origin !== new URL(process.env.APP_URL!).origin) {

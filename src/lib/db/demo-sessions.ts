@@ -9,7 +9,7 @@ const { booking, payment, message, report, user, psychiatrist } = schema;
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 /** Fixed ids, so the "See every screen" page can link to them. */
-export const DEMO = { chat: uuid(1), video: uuid(2), soon: uuid(3), paying: uuid(4), report: uuid(5), toWrite: uuid(6), older: uuid(7), cancelled: uuid(8) };
+export const DEMO = { chat: uuid(1), video: uuid(2), soon: uuid(3), paying: uuid(4), report: uuid(5), toWrite: uuid(6), older: uuid(7), cancelled: uuid(8), finding: uuid(9) };
 export const DEMO_EMAIL = { client: "maya-demo@demo.test", asha: "dr-asha-demo@demo.test", nikhil: "dr-nikhil-demo@demo.test", admin: "admin@demo.test", fresh: "new-demo@demo.test" };
 
 async function person(name: string, email: string) {
@@ -44,12 +44,12 @@ export async function demoSessions(startOver = false) {
   const nikhil = await doctor("Dr. Nikhil Demo", DEMO_EMAIL.nikhil, 2, "Helps people through low mood and big changes, one small step at a time.");
 
   type Status = "held" | "confirmed" | "cancelled";
-  async function put(id: string, psychiatristId: string, at: number, mode: "chat" | "video", good: (b: typeof booking.$inferSelect) => boolean, status: Status = "confirmed", note?: string) {
+  async function put(id: string, psychiatristId: string | null, at: number, mode: "chat" | "video", good: (b: typeof booking.$inferSelect) => boolean, status: Status = "confirmed", note?: string) {
     const old = await db.query.booking.findFirst({ where: eq(booking.id, id) });
     if (old && good(old)) return false;
     const startsAt = new Date(at), endsAt = new Date(at + 45 * MIN), holdExpiresAt = new Date(now + 10 * MIN);
     // The database refuses overlaps, so move other invented sessions out of the way.
-    if (status !== "cancelled") await db.update(booking).set({ status: "cancelled" }).where(and(eq(booking.psychiatristId, psychiatristId), ne(booking.id, id), inArray(booking.status, ["held", "confirmed"]), lt(booking.startsAt, endsAt), gt(booking.endsAt, startsAt)));
+    if (psychiatristId && status !== "cancelled") await db.update(booking).set({ status: "cancelled" }).where(and(eq(booking.psychiatristId, psychiatristId), ne(booking.id, id), inArray(booking.status, ["held", "confirmed"]), lt(booking.startsAt, endsAt), gt(booking.endsAt, startsAt)));
     const paid = status === "held" ? "pending" as const : status === "cancelled" ? "refunded" as const : "paid" as const;
     const amountMinor = mode === "chat" ? 39900 : 69900;
     if (old) await db.update(booking).set({ startsAt, endsAt, holdExpiresAt, status }).where(eq(booking.id, id));
@@ -66,6 +66,7 @@ export async function demoSessions(startOver = false) {
   const live = (b: typeof booking.$inferSelect) => b.status === "confirmed" && b.startsAt.getTime() <= now && b.endsAt.getTime() - now > 10 * MIN;
 
   await put(DEMO.soon, asha.id, fivePm(now + 3 * DAY), "video", ahead("confirmed"), "confirmed", "I'd like to talk about sleep. It's been bad since I changed jobs.");
+  await put(DEMO.finding, null, fivePm(now + 4 * DAY), "chat", ahead("confirmed"));
   await put(DEMO.paying, nikhil.id, fivePm(now + 5 * DAY), "video", (b) => b.status === "held" && b.holdExpiresAt.getTime() - now > 3 * MIN, "held");
   await put(DEMO.cancelled, nikhil.id, fivePm(now - 12 * DAY), "chat", any, "cancelled");
   for (const [id, who, days, mode, summary, plan, next] of [

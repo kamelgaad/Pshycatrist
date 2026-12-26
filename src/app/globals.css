@@ -397,3 +397,6 @@ button.link:disabled { opacity: 0.6; cursor: default; }
 .pay dl .sum { border-top: 1px solid var(--line); padding-top: 1rem; font-size: 1.25rem; } .pay .sum dt { color: inherit; }
 .pay-form { min-height: 24rem; }
 @media (max-width: 860px) { .pay { grid-template-columns: minmax(0, 1fr); } }
+.assign > li { align-items: start; grid-template-columns: minmax(0, 1fr); } .assign form { gap: 0.6rem; }
+@media (min-width: 720px) { .assign > li { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); } }
+.assign select { width: 100%; min-height: 48px; padding: 0 1rem; border: 1px solid var(--edge); border-radius: var(--r-control); background: var(--surface); color: inherit; font: inherit; }

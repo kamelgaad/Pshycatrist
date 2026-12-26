@@ -6,7 +6,6 @@ import { Mind } from "@/components/mind";
 import { ModeCards } from "@/components/mode-cards";
 import { QuickBook } from "@/components/quick-book";
 import { Steps, Worries } from "@/components/steps";
-import { getViewer } from "@/lib/auth";
 import { openTimes } from "@/lib/bookings";
 import { FREE_CANCEL_HOURS, SESSION_MINUTES } from "@/lib/brand";
 import { getMarket } from "@/lib/geo";
@@ -15,9 +14,8 @@ import { formatPrice } from "@/lib/pricing";
 const promises = [["shield", "Registered psychiatrists"], ["lock", "Private, never used for ads"], ["talk", "No camera needed"], ["date", `Free to cancel ${FREE_CANCEL_HOURS} hours ahead`]] as const;
 
 export default async function Home() {
-  const [{ country, market }, viewer] = await Promise.all([getMarket(), getViewer()]);
-  const need = { country, clientId: viewer?.id };
-  const [chat, video] = market ? await Promise.all([openTimes({ ...need, mode: "chat" }), openTimes({ ...need, mode: "video" })]) : [];
+  const { country, market } = await getMarket();
+  const times = openTimes(country).map(Number);
   const price = (m: "chat" | "video") => formatPrice(market!.minor[m], market!.currency, market!.locale);
   return (
     <>
@@ -28,7 +26,7 @@ export default async function Home() {
           <p className="sub">Talk privately with a psychiatrist, by chat or video. You don&apos;t need the right words.</p>
         </div>
         <HeroArt />
-        <div className="start">{market ? <><QuickBook times={{ chat: chat!.times.map(Number), video: video!.times.map(Number) }} prices={{ chat: price("chat"), video: price("video") }} />
+        <div className="start">{market ? <><QuickBook times={times} prices={{ chat: price("chat"), video: price("video") }} />
           <p className="muted">{SESSION_MINUTES} minutes, from {price("chat")}</p></>
           : <><p className="soon">We&apos;re not in your country yet</p><p className="muted">You can still talk to someone today. <a href="https://findahelpline.com" rel="noopener">Find a helpline</a></p></>}</div>
       </div>

@@ -36,14 +36,14 @@ export async function Header() {
             <Link className="slim" href="/book">Book a session</Link><Link className="slim" href="/blogs">Blogs</Link>
             {TOPICS.length > 0 && <Link href="/#mind">What&apos;s on your mind?</Link>}
             <Link href="/#how">How it goes</Link>
-            {viewer?.isAdmin && <Link className="slim" href="/admin">Review</Link>}
+            {viewer?.isAdmin && <Link className="slim" href="/admin">Team</Link>}
             <Link href="/practice">{viewer?.practice ? "My practice" : "For psychiatrists"}</Link><Link href="/privacy">Privacy</Link><Link href="/terms">Terms and refunds</Link>
             <Crisis />
           </Menu>
         </span>
         <span className="links end">
           {viewer?.practice && <Link href="/practice">My practice</Link>}
-          {viewer?.isAdmin && <Link href="/admin">Review</Link>}
+          {viewer?.isAdmin && <Link href="/admin">Team</Link>}
           {viewer ? <Link className="login" href="/sessions"><span className="extra">My </span>sessions</Link> : <Link className="login" href="/sign-in">Sign in</Link>}
         </span>
       </nav></header>
