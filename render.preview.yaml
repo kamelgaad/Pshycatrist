@@ -1,0 +1,20 @@
+# One free service, online before there is a domain. See "Preview" in the README.
+services:
+  - type: web
+    name: unsaidmind
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: >-
+      npm ci --include=dev && APP_URL=$RENDER_EXTERNAL_URL npm run build && mkdir -p certs &&
+      curl -fsSo certs/supabase.pem https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
+    startCommand: npm run db:migrate && APP_URL=$RENDER_EXTERNAL_URL npm start
+    healthCheckPath: /api/health
+    envVars:
+      - { key: PREVIEW, value: "1" }
+      - { key: NODE_VERSION, value: "24" }
+      - { key: NODE_EXTRA_CA_CERTS, value: /opt/render/project/src/certs/supabase.pem }
+      - { key: DATABASE_POOL, value: "5" }
+      - { key: DATABASE_URL, sync: false } # Supabase session pooler, ends with ?sslmode=verify-full
+      - { key: BETTER_AUTH_SECRET, generateValue: true }
+      - { key: DATA_ENCRYPTION_KEY, generateValue: true }

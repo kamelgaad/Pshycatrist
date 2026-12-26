@@ -32,7 +32,7 @@ export function AuthForm({ kind, next, token }: { kind: Kind; next: string; toke
       : await authClient.resetPassword({ newPassword: password, token: token! });
     setBusy(false);
     if (res.error) {
-      setError(problems[res.error.code ?? ""] ?? (res.error.status === 429 ? "That's a lot of tries in a row. Please wait a minute, then try again." : "Something went wrong on our side. Please try again."));
+      setError(problems[res.error.code ?? ""] ?? (res.error.status === 503 ? "We're not open yet. Please come back soon." : res.error.status === 429 ? "That's a lot of tries in a row. Please wait a minute, then try again." : "Something went wrong on our side. Please try again."));
     } else if (kind === "in") location.assign(next);
     else if (kind === "up") setDone(`We've sent a link to ${email}. Open it and you're in.`);
     else if (kind === "forgot") setDone("If that address has an account, a link is on its way.");

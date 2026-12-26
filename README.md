@@ -26,20 +26,25 @@ It starts with invented psychiatrists. Open http://localhost:3000/dev/screens to
 - **Realtime** (`realtime/server.ts`): a small WebSocket service for presence and call setup. It stores nothing. Copies share messages through Redis.
 - **Files in chat**: photos and PDFs up to 5 MB, encrypted in the database and opened only by the two people in the session. Photos are redrawn in the browser first, which removes the location. Files are not virus scanned.
 - **Video**: straight between the two browsers, encrypted. Cloudflare TURN relays it when a firewall blocks that.
-- **Database**: Postgres on Amazon RDS. A database rule makes double booking impossible.
+- **Database**: Postgres on Supabase, used only as a database: its public API is locked out of every table. A database rule makes double booking impossible.
 - **Payments** (`src/lib/payments/`): Dodo or Razorpay, chosen by `PAYMENT_PROVIDER`.
 - **Prices** (`src/lib/pricing.ts`): one per country, with the average and source each came from.
+
+## Preview
+
+`render.preview.yaml` puts one free service online before there is a domain. With `PREVIEW=1`, accounts, bookings and payments are closed and search engines are asked to stay away.
 
 ## Go live
 
 1. **Payments.** Dodo's published policy excludes medical services and marketplaces. Get written approval from compliance@dodopayments.com, or use Razorpay, before taking money. For Dodo, create one pay-what-you-want product and put its id in `DODO_PRODUCT_ID`.
-2. **AWS.** `cd infra`, then `terraform init` and `terraform apply`. Ask SES for production access: new accounts can only email verified addresses.
+2. **Supabase.** Create a project in Singapore. Under Connect, copy the **Session pooler** address, put in the password, add `?sslmode=verify-full` to the end, and give it to Render as `DATABASE_URL`. The free plan has no backups and pauses when idle, so move to Pro before real clients.
 3. **Render.** Create a blueprint from `render.yaml`. Fill in the values it asks for. For Razorpay, also add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`.
 4. **Cloudflare.**
    - Point `www` at `unsaidmind-web` and `live` at `unsaidmind-realtime`, both proxied, SSL mode Full (strict).
    - Add a request header transform rule on `www` that sets `x-origin-secret` to `ORIGIN_SECRET`. Until then the site answers 403.
    - Turn on IP Geolocation: prices depend on it.
    - Create a Realtime TURN key.
+   - Email Service: add the domain as a sending domain and make an API token with Email Sending: Edit. Emailing clients needs the Workers Paid plan.
 5. **Webhooks.** Point the payment company at `https://www.yourdomain/api/webhooks/dodo` (or `/razorpay`).
 6. **Google Analytics.** Set `GA_MEASUREMENT_ID`. It loads only on public pages, only after a visitor agrees.
 

@@ -13,7 +13,7 @@ export default function Privacy() {
       <h2>Who can read a session</h2>
       <p>You and the psychiatrist you booked. Nothing on this site lets our team open your notes, messages, files or reports. If someone&apos;s life is in danger, your psychiatrist may need to tell someone who can help. Psychiatrists may also keep their own clinical records, as their medical council requires.</p>
       <h2>Who else is involved</h2>
-      <p>Render runs the site, Amazon Web Services stores the data and sends email, Cloudflare protects and delivers the site, and our payment company takes your payment. We never see your card number, and we don&apos;t share anything about your health for advertising.</p>
+      <p>Render runs the site, Supabase stores the data, Cloudflare protects and delivers the site and sends our emails, and our payment company takes your payment. We never see your card number, and we don&apos;t share anything about your health for advertising.</p>
       <h2>Analytics</h2>
       <p>If you agree, Google Analytics counts visits to public pages. It is off on every signed-in page, on every blog post, and on the “What&apos;s on your mind?” pages, so nobody is told which one you read. What you pick there isn&apos;t saved. What you write there stays in your browser tab unless you add it to a booking.</p>
       <h2>App beta</h2>
