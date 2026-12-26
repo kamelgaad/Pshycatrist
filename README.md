@@ -32,7 +32,7 @@ It starts with invented psychiatrists. Open http://localhost:3000/dev/screens to
 
 ## Preview
 
-`render.preview.yaml` puts one free service online before there is a domain. With `PREVIEW=1`, accounts, bookings and payments are closed and search engines are asked to stay away.
+`render.preview.yaml` puts one small service online before there is a domain. With `PREVIEW=1`, accounts, bookings and payments are closed and search engines are asked to stay away.
 
 ## Go live
 

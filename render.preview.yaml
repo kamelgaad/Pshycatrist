@@ -1,10 +1,10 @@
-# One free service, online before accounts and bookings open. See "Preview" in the README.
+# One small service, online before accounts and bookings open. See "Preview" in the README.
 services:
   - type: web
     name: unsaidmind
     runtime: node
     region: singapore
-    plan: free
+    plan: starter
     domains: [www.unsaidmind.com] # Render sends unsaidmind.com here too
     buildCommand: >-
       npm ci --include=dev && npm run build && mkdir -p certs &&
