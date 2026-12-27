@@ -13,7 +13,7 @@ export async function publish(room: string, data: unknown) {
       await redis.publish("rooms", payload);
       return;
     }
-    await fetch(`${process.env.REALTIME_INTERNAL_URL ?? "http://localhost:4001"}/publish`, {
+    await fetch(`http://${process.env.REALTIME_INTERNAL_HOST ?? "localhost:4001"}/publish`, {
       method: "POST", body: payload, signal: AbortSignal.timeout(2000),
       headers: { authorization: `Bearer ${process.env.REALTIME_SECRET}` },
     });

@@ -81,6 +81,14 @@ export const dodo: PaymentProvider = {
       amountMinor: event.data.total_amount, currency: event.data.currency,
     };
   },
+  async findPayment(checkoutId) {
+    const { payment_id, payment_status } = await client().checkoutSessions.retrieve(checkoutId);
+    if (!payment_id || payment_status !== "succeeded") return null;
+    const p = await client().payments.retrieve(payment_id);
+    const bookingId = p.metadata.booking_id;
+    if (p.status !== "succeeded" || typeof bookingId !== "string") return null;
+    return { eventId: `check-${p.payment_id}`, bookingId, providerPaymentId: p.payment_id, amountMinor: p.total_amount, currency: p.currency };
+  },
   async refund(id, key) {
     await client().refunds.create({ payment_id: id }, { headers: { "Idempotency-Key": key } });
   },

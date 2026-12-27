@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/pglite/migrator";
-import { beforeAll, beforeEach, expect, it } from "vitest";
-import { assign, bookingFor, cancelBooking, createBooking, languagesIn, openTimes, settlePayment, sweep, toAssign } from "@/lib/bookings";
+import { beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { assign, bookingFor, cancelBooking, checkPayment, createBooking, languagesIn, openTimes, settlePayment, sweep, toAssign } from "@/lib/bookings";
 import { db, schema } from "@/lib/db";
+import { providerById } from "@/lib/payments";
 
 // Runs against a real Postgres in memory, with the real migrations.
 const client = (n: number) => ({ id: `c${n}`, name: `Client ${n}`, email: `c${n}@demo.test` });
@@ -40,6 +41,34 @@ it("confirms once when the payment message arrives twice", async () => {
   const { bookingId } = await book(1, (await slots())[5]);
   await paid(bookingId); await paid(bookingId);
   expect(await state(bookingId)).toEqual(["confirmed", "paid"]);
+});
+it("finds a payment whose message never came, and takes nobody else's", async () => {
+  const dev = providerById("dev"), all = await slots();
+  const a = (await book(1, all[5])).bookingId, b = (await book(2, all[5])).bookingId, c = (await book(2, all[7])).bookingId;
+  const answer = (bookingId: string, amountMinor = 39900) => ({ eventId: `check-${bookingId}`, bookingId, providerPaymentId: `p-${bookingId}`, amountMinor, currency: "INR" });
+  let asked = 0;
+  try {
+    dev.findPayment = async () => { asked++; return null; };
+    await checkPayment(a); await checkPayment(a);
+    expect(asked).toBe(1); // no more than once every few seconds
+    expect(await state(a)).toEqual(["held", "pending"]);
+    dev.findPayment = async () => answer(a);
+    await checkPayment(b); // someone else's payment
+    expect(await state(b)).toEqual(["held", "pending"]);
+    dev.findPayment = async () => answer(c, 100);
+    await checkPayment(c); // too little
+    expect(await state(c)).toEqual(["held", "refunded"]);
+    // The hold lapsed and the page was closed: the timed job still finds it, and one failure doesn't stop the rest.
+    await db.update(schema.booking).set({ holdExpiresAt: new Date(0) });
+    await db.update(schema.payment).set({ createdAt: new Date(Date.now() - 30 * 60_000) });
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 11_000 });
+    dev.findPayment = async (id) => { if (id === `dev_${b}`) throw new Error("down"); return answer(a); };
+    await sweep();
+    expect(await state(a)).toEqual(["confirmed", "paid"]);
+    expect(await state(b)).toEqual(["expired", "pending"]);
+    await paid(a); // the message turns up after all
+    expect(await state(a)).toEqual(["confirmed", "paid"]);
+  } finally { vi.useRealTimers(); delete dev.findPayment; }
 });
 it("refunds a short payment and doesn't confirm", async () => {
   const { bookingId } = await book(1, (await slots())[5]);

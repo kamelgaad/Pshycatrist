@@ -1,40 +1,41 @@
-# Render blueprint. Values marked `sync: false` are asked for when you create it.
-# To grow: raise numInstances on either web service. Nothing is kept in memory
-# that another copy would need.
+# Render blueprint for opening. It keeps the service that render.preview.yaml made and adds
+# live chat and video, and the timed job. The steps are under "Go live" in the README.
+# Render ignores `sync: false` on a service that already exists: set those by hand first.
 services:
   - type: web
-    name: unsaidmind-web
+    name: unsaidmind
     runtime: node
     region: singapore
-    plan: standard
-    numInstances: 1
+    plan: starter
+    domains: [www.unsaidmind.com]
     buildCommand: >-
       npm ci --include=dev && npm run build && mkdir -p certs &&
       curl -fsSo certs/supabase.pem https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt
-    preDeployCommand: npm run db:migrate
-    startCommand: npm start
+    startCommand: npm run db:migrate && npm start
     healthCheckPath: /api/health
     envVars:
+      - { key: PREVIEW, sync: false } # stays 1 until the last step, then 0
+      - { key: APP_URL, value: https://www.unsaidmind.com }
       - { key: NODE_VERSION, value: "24" }
       - { key: NODE_EXTRA_CA_CERTS, value: /opt/render/project/src/certs/supabase.pem }
-      - { key: APP_URL, sync: false }             # https://www.yourdomain
+      - { key: DATABASE_POOL, value: "5" }
       - { key: SUPPORT_EMAIL, sync: false }
       - { key: ADMIN_EMAILS, sync: false }
       - { key: DATABASE_URL, sync: false }        # Supabase session pooler, ends with ?sslmode=verify-full
-      - { key: DATA_ENCRYPTION_KEY, sync: false } # openssl rand -base64 32. Keep a copy offline.
+      - { key: DATA_ENCRYPTION_KEY, generateValue: true } # already set and kept. Keep a copy offline.
       - { key: BETTER_AUTH_SECRET, generateValue: true }
       - { key: REALTIME_SECRET, generateValue: true }
       - { key: CRON_SECRET, generateValue: true }
       - { key: ORIGIN_SECRET, generateValue: true } # copy into the Cloudflare rule
-      - { key: REALTIME_PUBLIC_URL, sync: false }   # wss://live.yourdomain
-      - key: REDIS_URL
-        fromService: { type: keyvalue, name: unsaidmind-redis, property: connectionString }
+      - { key: REALTIME_PUBLIC_URL, value: wss://live.unsaidmind.com }
+      - key: REALTIME_INTERNAL_HOST
+        fromService: { type: web, name: unsaidmind-realtime, property: hostport }
       - { key: TURN_KEY_ID, sync: false }
       - { key: TURN_API_TOKEN, sync: false }
-      - { key: PAYMENT_PROVIDER, sync: false }      # dodo or razorpay
+      - { key: PAYMENT_PROVIDER, value: dodo }
       - { key: DODO_PAYMENTS_API_KEY, sync: false }
       - { key: DODO_PAYMENTS_WEBHOOK_KEY, sync: false }
-      - { key: DODO_PAYMENTS_ENVIRONMENT, value: test_mode }
+      - { key: DODO_PAYMENTS_ENVIRONMENT, sync: false } # test_mode or live_mode
       - { key: DODO_TAX_CATEGORY, sync: false }
       - { key: EMAIL_FROM, sync: false }
       - { key: RESEND_API_KEY, sync: false }
@@ -49,6 +50,7 @@ services:
     runtime: node
     region: singapore
     plan: starter
+    domains: [live.unsaidmind.com]
     numInstances: 1
     buildCommand: npm ci --omit=dev
     startCommand: npm run start:realtime
@@ -56,11 +58,9 @@ services:
     envVars:
       - { key: NODE_VERSION, value: "24" }
       - key: APP_URL
-        fromService: { type: web, name: unsaidmind-web, envVarKey: APP_URL }
+        fromService: { type: web, name: unsaidmind, envVarKey: APP_URL }
       - key: REALTIME_SECRET
-        fromService: { type: web, name: unsaidmind-web, envVarKey: REALTIME_SECRET }
-      - key: REDIS_URL
-        fromService: { type: keyvalue, name: unsaidmind-redis, property: connectionString }
+        fromService: { type: web, name: unsaidmind, envVarKey: REALTIME_SECRET }
 
   - type: cron
     name: unsaidmind-sweep # lapsed holds, refund retries, reminders
@@ -72,12 +72,8 @@ services:
     startCommand: 'curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/sweep"'
     envVars:
       - key: APP_URL
-        fromService: { type: web, name: unsaidmind-web, envVarKey: APP_URL }
+        fromService: { type: web, name: unsaidmind, envVarKey: APP_URL }
       - key: CRON_SECRET
-        fromService: { type: web, name: unsaidmind-web, envVarKey: CRON_SECRET }
+        fromService: { type: web, name: unsaidmind, envVarKey: CRON_SECRET }
 
-  - type: keyvalue
-    name: unsaidmind-redis
-    region: singapore
-    plan: starter
-    ipAllowList: [] # private network only
+# For more than one copy of the realtime service, add a key-value store and set REDIS_URL on both web services.

@@ -38,10 +38,10 @@ It starts with invented psychiatrists. Open http://localhost:3000/dev/screens to
 
 1. **Payments.** Dodo's published policy excludes medical services and marketplaces. Get written approval from compliance@dodopayments.com, or use Razorpay, before taking money. The site makes its own fixed-price products in Dodo. Before live mode, ask Dodo which tax category to use and put it in `DODO_TAX_CATEGORY`. While `PREVIEW=1` and Dodo is in test mode, addresses in `ADMIN_EMAILS` can book and pay with test cards.
 2. **Supabase.** Create a project in Singapore. Under Connect, copy the **Session pooler** address, put in the password, add `?sslmode=verify-full` to the end, and give it to Render as `DATABASE_URL`. The free plan has no backups and pauses when idle, so move to Pro before real clients.
-3. **Render.** Create a blueprint from `render.yaml`. Fill in the values it asks for. For Razorpay, also add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`.
+3. **Render.** Set `SUPPORT_EMAIL`, `DODO_TAX_CATEGORY` and the TURN keys on the existing service, then point its blueprint at `render.yaml`. That adds two paid services and leaves the site in preview. Do every other step, then set `PREVIEW` to `0`. For Razorpay, also add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`.
 4. **Cloudflare.**
-   - Point `www` at `unsaidmind-web` and `live` at `unsaidmind-realtime`, both proxied, SSL mode Full (strict).
-   - Add a request header transform rule on `www` that sets `x-origin-secret` to `ORIGIN_SECRET`. Until then the site answers 403.
+   - Point `www` at `unsaidmind` and `live` at `unsaidmind-realtime`, both proxied, SSL mode Full (strict).
+   - Add a request header transform rule on `www` that sets `x-origin-secret` to `ORIGIN_SECRET`. Without it the site answers 403 once `PREVIEW` is off.
    - Turn on IP Geolocation: prices depend on it.
    - Create a Realtime TURN key.
 5. **Webhooks.** Point the payment company at `https://www.yourdomain/api/webhooks/dodo` (or `/razorpay`).

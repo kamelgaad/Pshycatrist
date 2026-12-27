@@ -21,4 +21,4 @@ const paths = [
   ...(GOOGLE || EMAIL ? ["sign-out"] : []),
 ].map((p) => `/api/auth/${p}`);
 /** The only requests a preview accepts that change something. */
-export const openInPreview = (path: string) => paths.includes(path) || (TEAM_TEST && ["/api/bookings", "/api/webhooks/dodo"].includes(path));
+export const openInPreview = (path: string) => paths.includes(path) || (TEAM_TEST && ["/api/bookings", "/api/webhooks/dodo", "/api/cron/sweep"].includes(path));

@@ -2,6 +2,7 @@ import { Button } from "@astryxdesign/core/Button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { after } from "next/server";
 import { cancelSession } from "@/app/actions";
 import { ActionForm } from "@/components/action-form";
 import { Breathe } from "@/components/breathe";
@@ -11,7 +12,7 @@ import { Icon } from "@/components/icons";
 import { Reload } from "@/components/reload";
 import { Room } from "@/components/room";
 import { requireViewer } from "@/lib/auth";
-import { bookingFor, refundable, sessionAccess } from "@/lib/bookings";
+import { bookingFor, checkPayment, refundable, sessionAccess } from "@/lib/bookings";
 import { open } from "@/lib/crypto";
 import { reportFor } from "@/lib/report";
 
@@ -23,6 +24,8 @@ export default async function Session({ params, searchParams }: PageProps<"/sess
   const row = await bookingFor(id, viewer.id);
   if (!row) notFound();
   const { booking: b, payment, role } = row;
+  // Runs once the page is sent. The waiting page reloads itself, so it shows the result.
+  if (payment.status === "pending") after(() => checkPayment(b.id));
 
   if (b.status === "held") return <div className="narrow page"><div className="panel stack">
     <h1>Waiting for your payment</h1><p>If you&apos;ve just paid, give it a few seconds. This page updates by itself.</p>

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, arrayContains, asc, desc, eq, gt, inArray, isNull, lt, lte, ne, sql, type SQL } from "drizzle-orm";
+import { and, arrayContains, asc, desc, eq, gt, inArray, isNotNull, isNull, lt, lte, ne, sql, type SQL } from "drizzle-orm";
 import { ASSIGN_BY_MINUTES, BOOKING_LEAD_MINUTES, FREE_CANCEL_HOURS, HOLD_MINUTES, JOIN_EARLY_MINUTES, JOIN_LATE_MINUTES, SESSION_MINUTES } from "./brand";
 import { admins } from "./admins";
 import { seal } from "./crypto";
@@ -130,6 +130,21 @@ export async function settlePayment(providerId: string, e: PaidEvent): Promise<v
   log.info({ outcome, bookingId: e.bookingId, provider: providerId }, "payment settled");
   if (outcome === "refund") await runRefund(e.bookingId);
   if (outcome === "confirmed") await notifyConfirmed(e.bookingId);
+}
+
+const lastCheck = new Map<string, number>();
+/** Asks the payment company whether a waiting booking was paid, in case its message got lost. At most once every 10 seconds per booking. */
+export async function checkPayment(bookingId: string): Promise<void> {
+  const now = Date.now();
+  for (const [id, at] of lastCheck) if (now - at >= 10_000) lastCheck.delete(id);
+  if (lastCheck.has(bookingId)) return;
+  lastCheck.set(bookingId, now);
+  try {
+    const p = await db.query.payment.findFirst({ where: and(eq(payment.bookingId, bookingId), eq(payment.status, "pending")) });
+    if (!p?.checkoutId) return;
+    const found = await providerById(p.provider).findPayment?.(p.checkoutId);
+    if (found?.bookingId === bookingId) await settlePayment(p.provider, found);
+  } catch (err) { log.error({ err, bookingId }, "payment check failed, will retry"); }
 }
 
 /** Sends a refund that is due. If the provider is down it stays due and the cron job retries. */
@@ -286,6 +301,11 @@ export async function bookingFor(bookingId: string, viewerId: string) {
 
 /** Run every few minutes: lapse holds, let go of sessions nobody took, retry refunds, send reminders. */
 export async function sweep(now = new Date()) {
+  // Paid, but the message about it never came. Checkouts stay open for a day. Random, so a long list can't hide anyone.
+  const waiting = await db.select({ id: payment.bookingId }).from(payment)
+    .where(and(eq(payment.status, "pending"), isNotNull(payment.checkoutId), gt(payment.createdAt, new Date(now.getTime() - 25 * 60 * MIN)), lt(payment.createdAt, new Date(now.getTime() - 2 * MIN))))
+    .orderBy(sql`random()`).limit(50);
+  for (const w of waiting) await checkPayment(w.id);
   const expired = await db.update(booking).set({ status: "expired" })
     .where(and(eq(booking.status, "held"), lt(booking.holdExpiresAt, now))).returning({ id: booking.id });
   const unassigned = await giveUp(now);
