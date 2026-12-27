@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Beta } from "@/components/beta";
 import { BlogPreview } from "@/components/blog-preview";
 import { HeroArt } from "@/components/hero-art";
@@ -10,6 +11,8 @@ import { openTimes } from "@/lib/bookings";
 import { FREE_CANCEL_HOURS, SESSION_MINUTES } from "@/lib/brand";
 import { getMarket } from "@/lib/geo";
 import { formatPrice } from "@/lib/pricing";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const promises = [["shield", "Registered psychiatrists"], ["lock", "Private, never used for ads"], ["talk", "No camera needed"], ["date", `Free to cancel ${FREE_CANCEL_HOURS} hours ahead`]] as const;
 

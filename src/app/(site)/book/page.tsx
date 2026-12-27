@@ -5,7 +5,8 @@ import { languagesIn, lastPsychiatrist, openTimes, refundableFrom } from "@/lib/
 import { getMarket } from "@/lib/geo";
 import { formatPrice } from "@/lib/pricing";
 
-export const metadata: Metadata = { title: "Book a session" };
+export const metadata: Metadata = { title: "Book an online psychiatrist session", alternates: { canonical: "/book" },
+  description: "Choose chat or video, pick a time, and we match you with a registered psychiatrist. 45 minutes, one to one, free to cancel 24 hours ahead." };
 const one = (v: string | string[] | undefined) => (typeof v === "string" && v ? v : undefined);
 
 export default async function Book({ searchParams }: PageProps<"/book">) {

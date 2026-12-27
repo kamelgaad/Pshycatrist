@@ -16,7 +16,7 @@ const find = async ({ params }: Props) => { const { slug } = await params; retur
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const t = await find(props), url = `/mind/${t.slug}`;
   return {
-    title: t.title, description: t.description, alternates: { canonical: url }, openGraph: { title: t.title, description: t.description, url, type: "article" },
+    title: t.title, description: t.description, alternates: { canonical: url }, openGraph: { title: t.title, description: t.description, url, images: "/opengraph-image.png", type: "article" },
     referrer: "no-referrer", // The next site never learns which page you came from.
     robots: t.reviewed ? undefined : { index: false },
   };

@@ -2,7 +2,7 @@
 export const BRAND = {
   name: "UnsaidMind",
   tagline: "Talk to a psychiatrist online",
-  supportEmail: process.env.SUPPORT_EMAIL ?? "support@example.com",
+  supportEmail: process.env.SUPPORT_EMAIL ?? "support@unsaidmind.com",
 } as const;
 
 /** What each kind of session is like, in a line. */

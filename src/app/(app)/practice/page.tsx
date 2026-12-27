@@ -3,11 +3,15 @@ import type { Metadata } from "next";
 import { applyToPractise } from "@/app/actions";
 import { ActionForm } from "@/components/action-form";
 import { Hours } from "@/components/hours";
-import { requireViewer } from "@/lib/auth";
+import { Join } from "@/components/join";
+import { getViewer } from "@/lib/auth";
 import { db, schema } from "@/lib/db";
 import { MARKETS } from "@/lib/pricing";
 
-export const metadata: Metadata = { title: "My practice" };
+export async function generateMetadata(): Promise<Metadata> {
+  if (await getViewer()) return { title: "My practice" };
+  return { title: "For psychiatrists: see people online", description: "Join UnsaidMind as a registered psychiatrist. See people one to one by chat or video, in the hours you choose.", alternates: { canonical: "/practice" }, robots: { index: true } };
+}
 
 function Field({ name, label, hint, type = "text", long }: { name: string; label: string; hint?: string; type?: string; long?: boolean }) {
   return <label className={`field ${long ? "full" : ""}`}><span>{label}</span>{hint && <small>{hint}</small>}
@@ -15,7 +19,8 @@ function Field({ name, label, hint, type = "text", long }: { name: string; label
 }
 
 export default async function Practice() {
-  const viewer = await requireViewer("/practice");
+  const viewer = await getViewer();
+  if (!viewer) return <Join />;
   const me = viewer.practice;
   if (!me) return (
     <div className="wrap page">

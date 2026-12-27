@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
   title: { default: `${BRAND.name}: ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
   description: "Talk privately with a registered psychiatrist, by chat or video. 45 minutes, one to one. You don't need the right words.",
+  openGraph: { siteName: BRAND.name, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
