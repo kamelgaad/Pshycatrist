@@ -21,4 +21,7 @@ const paths = [
   ...(GOOGLE || EMAIL ? ["sign-out"] : []),
 ].map((p) => `/api/auth/${p}`);
 /** The only requests a preview accepts that change something. */
-export const openInPreview = (path: string) => paths.includes(path) || (TEAM_TEST && ["/api/bookings", "/api/webhooks/dodo", "/api/cron/sweep"].includes(path));
+export const openInPreview = (path: string) => paths.includes(path)
+  || (TEAM_TEST && path === "/api/bookings")
+  // These two check a signature or a secret themselves. The team's test payment needs the first, also with live keys.
+  || (Boolean(process.env.DODO_PAYMENTS_API_KEY) && ["/api/webhooks/dodo", "/api/cron/sweep"].includes(path));

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { assignSession, reviewPsychiatrist } from "@/app/actions";
 import { ActionForm } from "@/components/action-form";
 import { LocalTime } from "@/components/local-time";
+import { TrialPayment } from "@/components/trial-payment";
 import { requireViewer } from "@/lib/auth";
 import { toAssign } from "@/lib/bookings";
 import { ASSIGN_BY_MINUTES } from "@/lib/brand";
@@ -55,6 +56,7 @@ export default async function Admin() {
               {status === "approved" && <Set id={d.id} status="suspended" label="Suspend" />}
             </div></li>)}</ul></section>;
       })}
+      {process.env.DODO_PAYMENTS_API_KEY && <TrialPayment />}
       <section className="panel"><h2>App beta ({new global.Set(beta.map((b) => b.email)).size})</h2>
         {!beta.length && <p className="muted">Nobody has signed up yet.</p>}
         <ul className="list">{beta.map((b) => <li key={b.id}><span>{b.email}</span><span className="muted">{b.platform === "ios" ? "iOS" : "Android"}{b.country && `, ${b.country}`}</span></li>)}</ul></section>

@@ -2,6 +2,7 @@
 import { eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getViewer } from "@/lib/auth";
 import { assign, BookingError, bookingFor, cancelBooking, sessionAccess } from "@/lib/bookings";
@@ -9,6 +10,8 @@ import { SESSION_MINUTES } from "@/lib/brand";
 import { db, schema } from "@/lib/db";
 import { trySendEmail } from "@/lib/email";
 import { getCountry } from "@/lib/geo";
+import { log } from "@/lib/log";
+import { dodoProblem, refundTrial, startTrial } from "@/lib/payments/trial";
 import { MARKETS } from "@/lib/pricing";
 import { saveReport } from "@/lib/report";
 
@@ -94,6 +97,23 @@ export async function assignSession(_: Result | null, form: FormData): Promise<R
   catch (err) { if (err instanceof BookingError) return fail(err.message); throw err; }
   revalidatePath("/admin");
   return { ok: true, message: "Done. We've emailed them both." };
+}
+
+export async function startTestPayment(): Promise<Result> {
+  const viewer = await getViewer();
+  if (!viewer?.isAdmin) return fail("Not allowed.");
+  let url;
+  try { url = await startTrial({ email: viewer.email, name: viewer.name }); }
+  catch (err) { log.error({ err }, "test payment failed to start"); return fail(`Dodo wouldn't open the payment (${dodoProblem(err)}). You haven't been charged.`); }
+  redirect(url);
+}
+
+export async function refundTestPayment(): Promise<Result> {
+  if (!(await getViewer())?.isAdmin) return fail("Not allowed.");
+  try { if (!await refundTrial()) return fail("There's nothing to refund."); }
+  catch (err) { log.error({ err }, "test refund failed"); return fail(`Dodo wouldn't refund it (${dodoProblem(err)}). You can also refund it in Dodo.`); }
+  revalidatePath("/admin");
+  return { ok: true, message: "Refund sent." };
 }
 
 export async function reviewPsychiatrist(form: FormData) {

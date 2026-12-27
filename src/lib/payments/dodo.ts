@@ -6,8 +6,8 @@ import type { CheckoutInput, PaymentProvider } from "./types";
 type Currency = NonNullable<DodoPayments.CheckoutSessionCreateParams["billing_currency"]>;
 type Country = NonNullable<DodoPayments.CheckoutSessionCreateParams["billing_address"]>["country"];
 
-const LIVE = process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode";
-const client = () => new DodoPayments({
+export const LIVE = process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode";
+export const dodoClient = () => new DodoPayments({
   bearerToken: process.env.DODO_PAYMENTS_API_KEY,
   webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY,
   environment: LIVE ? "live_mode" : "test_mode",
@@ -25,7 +25,7 @@ function taxCategory() {
  * time it's needed, and a new one when our price changes, so Dodo always charges what our page shows.
  */
 async function findOrMakeProduct({ mode, currency, amountMinor }: Pick<CheckoutInput, "mode" | "currency" | "amountMinor">) {
-  const key = `${mode}:${currency}:${amountMinor}`, dodo = client();
+  const key = `${mode}:${currency}:${amountMinor}`, dodo = dodoClient();
   for await (const p of dodo.products.list({ recurring: false, page_size: 100 }))
     if (p.metadata?.session_price === key && p.price === amountMinor && p.currency === currency && p.tax_inclusive) return p.product_id;
   const made = await dodo.products.create({
@@ -51,7 +51,7 @@ function productFor(i: CheckoutInput) {
 export const dodo: PaymentProvider = {
   id: "dodo", inline: true,
   async createCheckout(i) {
-    const s = await client().checkoutSessions.create({
+    const s = await dodoClient().checkoutSessions.create({
       product_cart: [{ product_id: await productFor(i), quantity: 1 }],
       billing_currency: i.currency as Currency,
       billing_address: { country: i.country as Country },
@@ -71,8 +71,9 @@ export const dodo: PaymentProvider = {
   },
   async readWebhook(raw, headers) {
     if (!process.env.DODO_PAYMENTS_WEBHOOK_KEY) throw new Error("DODO_PAYMENTS_WEBHOOK_KEY is not set");
-    const event = client().webhooks.unwrap(raw, { headers: Object.fromEntries(headers) });
+    const event = dodoClient().webhooks.unwrap(raw, { headers: Object.fromEntries(headers) });
     if (event.type !== "payment.succeeded") return null;
+    if (event.data.metadata.team_trial) { await (await import("./trial")).heardTrial(event.data.payment_id); return null; }
     const bookingId = event.data.metadata.booking_id;
     if (typeof bookingId !== "string") return null;
     return {
@@ -82,14 +83,14 @@ export const dodo: PaymentProvider = {
     };
   },
   async findPayment(checkoutId) {
-    const { payment_id, payment_status } = await client().checkoutSessions.retrieve(checkoutId);
+    const { payment_id, payment_status } = await dodoClient().checkoutSessions.retrieve(checkoutId);
     if (!payment_id || payment_status !== "succeeded") return null;
-    const p = await client().payments.retrieve(payment_id);
+    const p = await dodoClient().payments.retrieve(payment_id);
     const bookingId = p.metadata.booking_id;
     if (p.status !== "succeeded" || typeof bookingId !== "string") return null;
     return { eventId: `check-${p.payment_id}`, bookingId, providerPaymentId: p.payment_id, amountMinor: p.total_amount, currency: p.currency };
   },
   async refund(id, key) {
-    await client().refunds.create({ payment_id: id }, { headers: { "Idempotency-Key": key } });
+    await dodoClient().refunds.create({ payment_id: id }, { headers: { "Idempotency-Key": key } });
   },
 };
