@@ -16,7 +16,7 @@ type Props = { id: string; url: string; what: string; startsAt: string; until: s
  */
 export function Checkout({ id, url, what, startsAt, until, amountMinor, currency }: Props) {
   const router = useRouter();
-  const [state, setState] = useState<"loading" | "ready" | "slow" | "over">("loading");
+  const [state, setState] = useState<"loading" | "ready" | "slow" | "leaving" | "over">("loading");
   const [error, setError] = useState(""), [bill, setBill] = useState<Bill>({});
 
   useEffect(() => {
@@ -35,6 +35,8 @@ export function Checkout({ id, url, what, startsAt, until, amountMinor, currency
           if (event_type === "checkout.form_ready") setState("ready");
           else if (event_type === "checkout.breakdown") setBill(m);
           else if (event_type === "checkout.pay_button_clicked") { paying = true; setError(""); }
+          // The bank wants to confirm it's them. Dodo's code opens that page, and it brings them back to the session page.
+          else if (event_type === "checkout.redirect") setState("leaving");
           else if (event_type === "checkout.link_expired") { close(); setState("over"); }
           else if (event_type === "checkout.error") { paying = false; setError("Something went wrong with the payment form. Check your details and try again."); }
           else if (event_type === "checkout.status") {
@@ -43,7 +45,7 @@ export function Checkout({ id, url, what, startsAt, until, amountMinor, currency
           }
         },
       });
-      DodoPayments.Checkout.open({ checkoutUrl: url, elementId: "pay-form", options: { showTimer: false, manualRedirect: true, payButtonText: "Pay now" } });
+      DodoPayments.Checkout.open({ checkoutUrl: url, elementId: "pay-form", options: { showTimer: false, payButtonText: "Pay now" } });
     }).catch((e) => { console.error("Payment form:", e); if (!gone) setState("slow"); });
     return () => { gone = true; clearTimeout(slow); clearTimeout(end); close(); };
   }, [id, url, until, router]);
@@ -71,6 +73,7 @@ export function Checkout({ id, url, what, startsAt, until, amountMinor, currency
         <p className="muted small">Dodo Payments takes the payment. Your card details go straight to them, and we never see them.</p>
         <div role="alert">{error && <p className="error">{error}</p>}</div>
         {state === "loading" && <p role="status" className="muted">Opening the payment form…</p>}
+        {state === "leaving" && <p role="status">One moment, taking you to the next step…</p>}
         {state === "slow" && <p role="status">The payment form is taking a while. <a href={url}>Open it on its own page</a> instead.</p>}
         <div id="pay-form" />
       </section>
