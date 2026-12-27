@@ -23,10 +23,10 @@ export function dodoProblem(err: unknown) {
   return [err.status, typeof code === "string" ? code : ""].filter(Boolean).join(" ") || "no answer";
 }
 
+let productId: string | undefined;
 export async function startTrial(by: { email: string; name: string }) {
   const dodo = dodoClient();
-  let productId: string | undefined;
-  for await (const p of dodo.products.list({ recurring: false, page_size: 100 }))
+  if (!productId) for await (const p of dodo.products.list({ recurring: false, page_size: 100 }))
     if (p.metadata?.team_trial === KIND && p.price === TRIAL_MINOR && p.currency === "INR") { productId = p.product_id; break; }
   productId ??= (await dodo.products.create({
     name: "Payment test", description: "Our own team checking that payments work.",
@@ -45,11 +45,12 @@ export async function startTrial(by: { email: string; name: string }) {
 export const heardTrial = (paymentId: string) => db.insert(e).values({ provider: HEARD, eventId: paymentId }).onConflictDoNothing();
 
 type Trial = { at: Date; url: string; status: string; problem?: string; paymentId?: string; heard?: boolean; refunded?: boolean };
-/** The newest test payment, asked from Dodo each time. */
-export async function latestTrial(): Promise<Trial | null> {
+/** The newest test payment, asked from Dodo each time. `quick` takes one started a moment ago as unpaid without asking. */
+export async function latestTrial(quick = false): Promise<Trial | null> {
   const [row] = await db.select().from(e).where(eq(e.provider, STARTED)).orderBy(desc(e.receivedAt)).limit(1);
   if (!row) return null;
   const base = { at: row.receivedAt, url: `https://${LIVE ? "" : "test."}checkout.dodopayments.com/session/${row.eventId}` };
+  if (quick && Date.now() - row.receivedAt.getTime() < 20_000) return { ...base, status: "not paid" };
   try {
     const { payment_id, payment_status } = await dodoClient().checkoutSessions.retrieve(row.eventId);
     if (!payment_id) return { ...base, status: "not paid" };

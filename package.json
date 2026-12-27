@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "build": "next build",
-    "start": "next start",
+    "start": "node scripts/start.mjs",
     "start:realtime": "node realtime/server.ts",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",

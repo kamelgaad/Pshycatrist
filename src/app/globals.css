@@ -396,6 +396,9 @@ button.link:disabled { opacity: 0.6; cursor: default; }
 .pay dt { color: var(--muted); } .pay dd { text-align: right; }
 .pay dl .sum { border-top: 1px solid var(--line); padding-top: 1rem; font-size: 1.25rem; } .pay .sum dt { color: inherit; }
 .pay-form { min-height: 24rem; }
+.pay-wait { display: grid; gap: 1rem; } .pay-wait i { height: 3rem; border-radius: 16px; background: var(--line); animation: pay-wait 1.4s ease-in-out infinite alternate; }
+@keyframes pay-wait { to { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .pay-wait i { animation: none; } }
 @media (max-width: 860px) { .pay { grid-template-columns: minmax(0, 1fr); } }
 .assign > li { align-items: start; grid-template-columns: minmax(0, 1fr); } .assign form { gap: 0.6rem; }
 @media (min-width: 720px) { .assign > li { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); } }

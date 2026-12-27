@@ -21,7 +21,7 @@ export const MISSING = [
   ...(process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode" ? ["DODO_PAYMENTS_API_KEY", "DODO_PAYMENTS_WEBHOOK_KEY", "DODO_TAX_CATEGORY"].filter((k) => !process.env[k]) : ["DODO_PAYMENTS_ENVIRONMENT"]),
   ...(EMAIL ? [] : ["RESEND_API_KEY"]),
 ];
-/** Anyone can book. BOOKINGS_OPEN=1 allows it on the one small service, before live chat and video are added. */
+/** Anyone can book. BOOKINGS_OPEN=1 allows it on the one small service, which runs live chat and video too (scripts/start.mjs). */
 export const OPEN = !PREVIEW || !MISSING.length;
 
 const paths = [
