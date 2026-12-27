@@ -102,10 +102,9 @@ export async function assignSession(_: Result | null, form: FormData): Promise<R
 export async function startTestPayment(): Promise<Result> {
   const viewer = await getViewer();
   if (!viewer?.isAdmin) return fail("Not allowed.");
-  let url;
-  try { url = await startTrial({ email: viewer.email, name: viewer.name }); }
+  try { await startTrial({ email: viewer.email, name: viewer.name }); }
   catch (err) { log.error({ err }, "test payment failed to start"); return fail(`Dodo wouldn't open the payment (${dodoProblem(err)}). You haven't been charged.`); }
-  redirect(url);
+  redirect("/pay/test");
 }
 
 export async function refundTestPayment(): Promise<Result> {

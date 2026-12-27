@@ -8,13 +8,14 @@ import { formatPrice } from "@/lib/pricing";
 import { LocalTime } from "./local-time";
 
 type Bill = { tax?: number | null; total?: number | null; currency?: string | null; finalTotal?: number | null; finalTotalCurrency?: string | null };
-type Props = { id: string; url: string; what: string; startsAt: string; until: string; amountMinor: number; currency: string };
+/** `done` is where they go after paying. `trial` is the team's own test payment, which books nothing. */
+type Props = { done: string; url: string; what: string; startsAt?: string; trial?: true; until: string; amountMinor: number; currency: string };
 
 /**
  * Our payment page. The card fields are the payment company's own frame, so card numbers never
  * reach us. What the frame says only moves the page along: a booking is confirmed by the webhook.
  */
-export function Checkout({ id, url, what, startsAt, until, amountMinor, currency }: Props) {
+export function Checkout({ done, url, what, startsAt, trial, until, amountMinor, currency }: Props) {
   const router = useRouter();
   const [state, setState] = useState<"loading" | "ready" | "slow" | "leaving" | "over">("loading");
   const [error, setError] = useState(""), [bill, setBill] = useState<Bill>({});
@@ -40,7 +41,7 @@ export function Checkout({ id, url, what, startsAt, until, amountMinor, currency
           else if (event_type === "checkout.link_expired") { close(); setState("over"); }
           else if (event_type === "checkout.error") { paying = false; setError("Something went wrong with the payment form. Check your details and try again."); }
           else if (event_type === "checkout.status") {
-            if (m.status === "succeeded" || m.status === "processing") router.push(`/sessions/${id}?status=${m.status}`);
+            if (m.status === "succeeded" || m.status === "processing") router.push(`${done}?status=${m.status}`);
             else if (m.status === "failed") { paying = false; setError("That payment didn't go through, and you haven't been charged. Try again, or use another way to pay."); }
           }
         },
@@ -48,8 +49,10 @@ export function Checkout({ id, url, what, startsAt, until, amountMinor, currency
       DodoPayments.Checkout.open({ checkoutUrl: url, elementId: "pay-form", options: { showTimer: false, payButtonText: "Pay now" } });
     }).catch((e) => { console.error("Payment form:", e); if (!gone) setState("slow"); });
     return () => { gone = true; clearTimeout(slow); clearTimeout(end); close(); };
-  }, [id, url, until, router]);
+  }, [done, url, until, router]);
 
+  if (state === "over" && trial) return <div className="panel stack"><h2>This test payment has run out</h2><p>You haven&apos;t been charged.</p>
+    <div><Button variant="primary" label="Back to Team" href="/admin" /></div></div>;
   if (state === "over") return <div className="panel stack"><h2>We couldn&apos;t keep this time any longer</h2>
     <p>You haven&apos;t been charged. You can pick another time, or the same one if it&apos;s still free.</p>
     <div><Button variant="primary" label="Find another time" href="/book" /></div></div>;
@@ -58,15 +61,16 @@ export function Checkout({ id, url, what, startsAt, until, amountMinor, currency
   return (
     <div className="pay">
       <section className="panel stack" aria-labelledby="yours">
-        <h2 id="yours">Your session</h2>
-        <p><strong>{what}</strong><br /><LocalTime iso={startsAt} /></p>
+        <h2 id="yours">{trial ? "Your test" : "Your session"}</h2>
+        <p><strong>{what}</strong>{startsAt && <><br /><LocalTime iso={startsAt} /></>}</p>
         <dl>
-          <div><dt>Session</dt><dd>{formatPrice(amountMinor, currency)}</dd></div>
+          <div><dt>{trial ? "Test" : "Session"}</dt><dd>{formatPrice(amountMinor, currency)}</dd></div>
           {!!bill.tax && <div><dt>Tax</dt><dd>{formatPrice(bill.tax, bill.currency ?? currency)}</dd></div>}
           <div className="sum"><dt>Total</dt><dd><strong>{formatPrice(total, totalIn)}</strong></dd></div>
         </dl>
-        <p className="muted small">We&apos;re keeping this time for you until <LocalTime iso={until} as="time" />.</p>
-        <p className="muted small">Cancel {FREE_CANCEL_HOURS} hours or more before and you get all your money back. <Link href="/terms">Terms and refunds</Link></p>
+        {trial ? <p className="muted small">This books nothing. <Link href="/admin">Back to Team</Link></p> : <>
+          <p className="muted small">We&apos;re keeping this time for you until <LocalTime iso={until} as="time" />.</p>
+          <p className="muted small">Cancel {FREE_CANCEL_HOURS} hours or more before and you get all your money back. <Link href="/terms">Terms and refunds</Link></p></>}
       </section>
       <section className="panel stack pay-form" aria-labelledby="how">
         <h2 id="how">How would you like to pay?</h2>

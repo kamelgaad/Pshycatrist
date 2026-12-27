@@ -15,6 +15,15 @@ export const EMAIL_ACCOUNTS = !PREVIEW || EMAIL;
 export const TEAM_TEST = PREVIEW && Boolean(process.env.DODO_PAYMENTS_API_KEY) && process.env.DODO_PAYMENTS_ENVIRONMENT !== "live_mode"
   && (process.env.PAYMENT_PROVIDER ?? "dodo") === "dodo";
 
+/** What still stops real bookings while in preview. They need payments that work and emails that arrive. */
+export const MISSING = [
+  ...(process.env.BOOKINGS_OPEN === "1" ? [] : ["BOOKINGS_OPEN"]),
+  ...(process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode" ? ["DODO_PAYMENTS_API_KEY", "DODO_PAYMENTS_WEBHOOK_KEY", "DODO_TAX_CATEGORY"].filter((k) => !process.env[k]) : ["DODO_PAYMENTS_ENVIRONMENT"]),
+  ...(EMAIL ? [] : ["RESEND_API_KEY"]),
+];
+/** Anyone can book. BOOKINGS_OPEN=1 allows it on the one small service, before live chat and video are added. */
+export const OPEN = !PREVIEW || !MISSING.length;
+
 const paths = [
   ...(GOOGLE ? ["sign-in/social"] : []),
   ...(EMAIL ? ["sign-in/email", "sign-up/email", "email-otp/verify-email", "email-otp/send-verification-otp", "request-password-reset", "reset-password"] : []),
@@ -22,6 +31,7 @@ const paths = [
 ].map((p) => `/api/auth/${p}`);
 /** The only requests a preview accepts that change something. */
 export const openInPreview = (path: string) => paths.includes(path)
-  || (TEAM_TEST && path === "/api/bookings")
+  || ((OPEN || TEAM_TEST) && path === "/api/bookings")
+  || (OPEN && path.startsWith("/api/sessions/"))
   // These two check a signature or a secret themselves. The team's test payment needs the first, also with live keys.
   || (Boolean(process.env.DODO_PAYMENTS_API_KEY) && ["/api/webhooks/dodo", "/api/cron/sweep"].includes(path));

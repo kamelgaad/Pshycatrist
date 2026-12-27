@@ -17,6 +17,6 @@ export default async function Pay({ params }: PageProps<"/pay/[id]">) {
   if (b.status !== "held" || payment.status !== "pending" || !payment.checkoutUrl) redirect(`/sessions/${id}`);
   if (!providerById(payment.provider).inline) redirect(payment.checkoutUrl);
   return <div className="wrap page"><h1>Payment</h1>
-    <Checkout id={id} url={payment.checkoutUrl} what={`${MODES[b.mode].label} session, ${SESSION_MINUTES} minutes`} startsAt={b.startsAt.toISOString()}
+    <Checkout done={`/sessions/${id}`} url={payment.checkoutUrl} what={`${MODES[b.mode].label} session, ${SESSION_MINUTES} minutes`} startsAt={b.startsAt.toISOString()}
       until={b.holdExpiresAt.toISOString()} amountMinor={b.amountMinor} currency={b.currency} /></div>;
 }

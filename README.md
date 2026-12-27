@@ -32,7 +32,7 @@ It starts with invented psychiatrists. Open http://localhost:3000/dev/screens to
 
 ## Preview
 
-`render.preview.yaml` puts one small service online before bookings open. With `PREVIEW=1`, bookings and payments are closed. Google sign-in works once its two keys are set, email and password accounts once `RESEND_API_KEY`, `EMAIL_FROM`, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are, Google Analytics once `GA_MEASUREMENT_ID` is, and search engines may list the public pages.
+`render.preview.yaml` puts one small service online before bookings open. With `PREVIEW=1`, bookings are closed, unless `BOOKINGS_OPEN=1`, Dodo is in live mode and `DODO_TAX_CATEGORY` is set. Then anyone can book, and the site runs its own timed job every 5 minutes. Live chat and video still need the realtime service. Google sign-in works once its two keys are set, email and password accounts once `RESEND_API_KEY`, `EMAIL_FROM`, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are, Google Analytics once `GA_MEASUREMENT_ID` is, and search engines may list the public pages.
 
 ## Go live
 

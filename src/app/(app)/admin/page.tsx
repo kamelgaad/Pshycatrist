@@ -10,6 +10,7 @@ import { requireViewer } from "@/lib/auth";
 import { toAssign } from "@/lib/bookings";
 import { ASSIGN_BY_MINUTES } from "@/lib/brand";
 import { db, schema } from "@/lib/db";
+import { MISSING, OPEN } from "@/lib/preview";
 
 export const metadata: Metadata = { title: "Team" };
 const p = schema.psychiatrist;
@@ -36,6 +37,7 @@ export default async function Admin() {
   return (
     <div className="wrap page">
       <h1>Team</h1>
+      {!OPEN && <section className="panel"><h2>Bookings are closed</h2><p>They open to everyone once this is set in Render: <strong>{MISSING.join(", ")}</strong></p></section>}
       <section className="panel"><h2>Sessions waiting for a psychiatrist ({waiting.length})</h2>
         <p className="muted small">Any session still here {ASSIGN_BY_MINUTES} minutes before it starts is cancelled and refunded.</p>
         {!waiting.length && <p>Everyone has someone.</p>}

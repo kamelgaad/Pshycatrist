@@ -7,6 +7,8 @@ type Currency = NonNullable<DodoPayments.CheckoutSessionCreateParams["billing_cu
 type Country = NonNullable<DodoPayments.CheckoutSessionCreateParams["billing_address"]>["country"];
 
 export const LIVE = process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode";
+/** The name and logo Dodo puts on receipts and bank statements. Without it, Dodo uses the account's main brand. */
+export const BRAND_ID = process.env.DODO_BRAND_ID || undefined;
 export const dodoClient = () => new DodoPayments({
   bearerToken: process.env.DODO_PAYMENTS_API_KEY,
   webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY,
@@ -25,13 +27,13 @@ function taxCategory() {
  * time it's needed, and a new one when our price changes, so Dodo always charges what our page shows.
  */
 async function findOrMakeProduct({ mode, currency, amountMinor }: Pick<CheckoutInput, "mode" | "currency" | "amountMinor">) {
-  const key = `${mode}:${currency}:${amountMinor}`, dodo = dodoClient();
+  const key = [mode, currency, amountMinor, ...(BRAND_ID ? [BRAND_ID] : [])].join(":"), dodo = dodoClient();
   for await (const p of dodo.products.list({ recurring: false, page_size: 100 }))
     if (p.metadata?.session_price === key && p.price === amountMinor && p.currency === currency && p.tax_inclusive) return p.product_id;
   const made = await dodo.products.create({
     name: `${mode === "chat" ? "Chat" : "Video"} session, ${SESSION_MINUTES} minutes`,
     description: "Online session with a registered psychiatrist.",
-    tax_category: taxCategory(), metadata: { session_price: key },
+    brand_id: BRAND_ID, tax_category: taxCategory(), metadata: { session_price: key },
     price: { type: "one_time_price", currency: currency as Currency, price: amountMinor, discount_bps: 0, purchasing_power_parity: false, tax_inclusive: true },
   });
   return made.product_id;
@@ -48,6 +50,17 @@ function productFor(i: CheckoutInput) {
   return id;
 }
 
+/** The same form for every payment, so the team's test shows what clients get. */
+export const checkoutLook = {
+  feature_flags: { allow_currency_selection: false, allow_customer_editing_country: false, allow_customer_editing_email: false, allow_discount_code: false,
+    allow_phone_number_collection: false, allow_tax_id: false },
+  // Our page shows the summary, so the form leaves its own out and takes our colours.
+  customization: { show_order_details: false, theme: "light", theme_config: { radius: "16px", light: {
+    bg_primary: "#fffefc", bg_secondary: "#fcf9f6", border_primary: "#85898a", border_secondary: "#e2dfd9", input_focus_border: "#455d47",
+    button_primary: "#455d47", button_primary_hover: "#384c3a", button_text_primary: "#ffffff", text_primary: "#1f2423", text_secondary: "#62676a", text_error: "#96443a",
+  } } },
+} satisfies Partial<DodoPayments.CheckoutSessionCreateParams>;
+
 export const dodo: PaymentProvider = {
   id: "dodo", inline: true,
   async createCheckout(i) {
@@ -58,13 +71,7 @@ export const dodo: PaymentProvider = {
       customer: { email: i.customer.email, name: i.customer.name },
       metadata: { booking_id: i.bookingId },
       return_url: i.returnUrl,
-      feature_flags: { allow_currency_selection: false, allow_customer_editing_country: false, allow_customer_editing_email: false, allow_discount_code: false,
-        allow_phone_number_collection: false, allow_tax_id: false },
-      // Our page shows the summary, so the form leaves its own out and takes our colours.
-      customization: { show_order_details: false, theme: "light", theme_config: { radius: "16px", light: {
-        bg_primary: "#fffefc", bg_secondary: "#fcf9f6", border_primary: "#85898a", border_secondary: "#e2dfd9", input_focus_border: "#455d47",
-        button_primary: "#455d47", button_primary_hover: "#384c3a", button_text_primary: "#ffffff", text_primary: "#1f2423", text_secondary: "#62676a", text_error: "#96443a",
-      } } },
+      ...checkoutLook,
     });
     if (!s.checkout_url) throw new Error("Dodo returned no checkout URL");
     return { checkoutId: s.session_id, url: s.checkout_url };

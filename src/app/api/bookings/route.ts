@@ -2,7 +2,7 @@ import { z } from "zod";
 import { getViewer } from "@/lib/auth";
 import { BookingError, createBooking } from "@/lib/bookings";
 import { getCountry } from "@/lib/geo";
-import { PREVIEW } from "@/lib/preview";
+import { OPEN } from "@/lib/preview";
 
 const Body = z.object({
   language: z.string().max(60).optional(), someoneNew: z.boolean().optional(), startsAt: z.iso.datetime(), mode: z.enum(["video", "chat"]),
@@ -12,7 +12,7 @@ const Body = z.object({
 export async function POST(req: Request) {
   const viewer = await getViewer();
   if (!viewer) return Response.json({ error: "Please sign in first." }, { status: 401 });
-  if (PREVIEW && !viewer.isAdmin) return Response.json({ error: "Bookings aren't open yet, so you haven't been charged. Please come back soon." }, { status: 503 });
+  if (!OPEN && !viewer.isAdmin) return Response.json({ error: "Bookings aren't open yet, so you haven't been charged. Please come back soon." }, { status: 503 });
   const body = Body.safeParse(await req.json().catch(() => null));
   if (!body.success) return Response.json({ error: "Something in the form didn't come through. Please check it and try again." }, { status: 400 });
   try {

@@ -13,6 +13,7 @@ services:
     healthCheckPath: /api/health
     envVars:
       - { key: PREVIEW, value: "1" }
+      - { key: BOOKINGS_OPEN, value: "1" } # everyone can book once Dodo is live and DODO_TAX_CATEGORY is set
       - { key: APP_URL, value: https://www.unsaidmind.com }
       - { key: NODE_VERSION, value: "24" }
       - { key: NODE_EXTRA_CA_CERTS, value: /opt/render/project/src/certs/supabase.pem }
