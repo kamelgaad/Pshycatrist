@@ -2,7 +2,7 @@
 import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { HumanCheck } from "./human-check";
 
@@ -16,6 +16,7 @@ const copy = {
 const wait = "One moment. We're still checking that you're a person.";
 const tooMany = "That's a lot of tries in a row. Please wait a minute, then try again.";
 const problems: Record<string, string> = {
+  signup_disabled: "You're new here. Please agree to the terms below, then continue with Google again.",
   VERIFICATION_FAILED: "We couldn't confirm you're a person. Please try once more.",
   MISSING_RESPONSE: "We couldn't confirm you're a person. Please try once more.",
   INVALID_OTP: "That code isn't right. Check the newest email from us and try again.",
@@ -36,13 +37,21 @@ export function AuthForm({ kind, next, token, google, email: byEmail = true, pro
   const [name, setName] = useState(""), [email, setEmail] = useState(""), [password, setPassword] = useState("");
   const [error, setError] = useState(problem ? problems[problem] ?? "Google sign-in didn't finish. Please try again." : ""), [done, setDone] = useState(""), [code, setCode] = useState<string>(), [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  const [agreed, setAgreed] = useState(false), [unticked, setUnticked] = useState(false), box = useRef<HTMLInputElement>(null);
   const [human, setHuman] = useState(""), [round, setRound] = useState(0);
   const check = kind === "reset" ? undefined : siteKey;
   const q = `?next=${encodeURIComponent(next)}`;
 
+  /** Nobody gets an account before ticking the box. */
+  function mustAgree() {
+    if (kind !== "up" || agreed) return false;
+    setError(""); setUnticked(true); box.current?.focus();
+    return true;
+  }
   async function withGoogle() {
+    if (mustAgree()) return;
     setBusy(true); setError("");
-    const res = await authClient.signIn.social({ provider: "google", callbackURL: next, errorCallbackURL: `/sign-in${q}` });
+    const res = await authClient.signIn.social({ provider: "google", callbackURL: next, requestSignUp: kind === "up", errorCallbackURL: `/sign-in${q}` });
     if (res.error) { setBusy(false); setError(res.error.status === 429 ? tooMany : "We couldn't reach Google. Please try again."); }
   }
 
@@ -67,11 +76,12 @@ export function AuthForm({ kind, next, token, google, email: byEmail = true, pro
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (mustAgree()) return;
     if (check && !human) return setError(wait);
     setBusy(true); setError("");
     const fetchOptions = headers();
     const res = kind === "in" ? await authClient.signIn.email({ email, password, callbackURL: next, fetchOptions })
-      : kind === "up" ? await authClient.signUp.email({ name, email, password, callbackURL: next, fetchOptions })
+      : kind === "up" ? await authClient.signUp.email({ name, email, password, callbackURL: next, fetchOptions, ...{ terms: agreed } })
       : kind === "forgot" ? await authClient.requestPasswordReset({ email, redirectTo: "/reset-password", fetchOptions })
       : await authClient.resetPassword({ newPassword: password, token: token! });
     setBusy(false);
@@ -103,6 +113,12 @@ export function AuthForm({ kind, next, token, google, email: byEmail = true, pro
     <form className="panel stack" onSubmit={submit}>
       <h1>{copy[kind].title}</h1>
       {next.startsWith("/book") && (kind === "in" || kind === "up") ? <p className="muted">You&apos;ll come straight back to your booking.</p> : copy[kind].line && <p className="muted">{copy[kind].line}</p>}
+      {error === problems.signup_disabled && <p role="alert">{error}</p>}
+      {kind === "up" && <div className="agree">
+        <label><input ref={box} type="checkbox" checked={agreed} aria-invalid={unticked} aria-describedby="agree-error" onChange={(e) => { setAgreed(e.target.checked); setUnticked(false); }} />
+          <span>I agree to the <a href="/terms" target="_blank">Terms of service</a> and <a href="/privacy" target="_blank">Privacy policy</a>.</span></label>
+        <p id="agree-error" role="alert" className="error">{unticked && "Please tick this box first."}</p>
+      </div>}
       {google && <><button type="button" className="google" onClick={withGoogle} disabled={busy}><G />Continue with Google</button>
         <p className="muted small">Google will know you signed in here. We never tell it anything about your sessions.</p></>}
       {google && byEmail && <p className="or">or</p>}
@@ -113,7 +129,7 @@ export function AuthForm({ kind, next, token, google, email: byEmail = true, pro
         autoComplete={kind === "in" ? "current-password" : "new-password"} value={password} onChange={setPassword} />}
       </>}
       {person}
-      <div role="alert">{error && <p className="error">{error}</p>}</div>
+      <div role="alert">{error && error !== problems.signup_disabled && <p className="error">{error}</p>}</div>
       {byEmail && <><Button type="submit" variant="primary" size="lg" label={copy[kind].button} isLoading={busy} />
       {kind === "in" && <p className="row between"><Link href={`/sign-up${q}`}>New here? Create an account</Link><Link href="/reset-password">Forgot password?</Link></p>}
       {kind === "up" && <p>Already have an account? <Link href={`/sign-in${q}`}>Sign in</Link></p>}</>}

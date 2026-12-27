@@ -384,6 +384,8 @@ button.cal-day { cursor: pointer; } .cal-day.was { background: var(--mist); } .c
 .google:hover { border-color: var(--sage); } .google:disabled { opacity: 0.6; cursor: default; } .google svg { width: 1.2rem; height: 1.2rem; }
 .or { display: flex; align-items: center; gap: 0.8rem; color: var(--muted); } .or::before, .or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .human { min-height: 65px; }
+.agree label { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.4rem 0; line-height: 1.5; cursor: pointer; } .agree a { text-decoration: underline; }
+.agree input { flex: none; width: 1.4rem; height: 1.4rem; margin: 0.05rem 0 0; accent-color: var(--sage); cursor: pointer; } .agree .error:empty { display: none; }
 
 /* Payment */
 button.link { background: none; border: 0; padding: 0.4rem 0; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }

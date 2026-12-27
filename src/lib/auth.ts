@@ -1,6 +1,7 @@
 import "server-only";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { captcha, emailOTP } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
@@ -42,9 +43,16 @@ export const auth = betterAuth({
   // Only the name and email are asked for, and the photo is dropped. "select_account" stops a shared computer from picking someone for you.
   socialProviders: GOOGLE ? { google: {
     clientId: process.env.GOOGLE_CLIENT_ID!, clientSecret: process.env.GOOGLE_CLIENT_SECRET!, prompt: "select_account",
+    // Signing in never makes an account by itself: new people go to the sign-up page and agree to the terms first.
+    disableImplicitSignUp: true,
     mapProfileToUser: () => ({ image: undefined }),
   } } : {},
-  databaseHooks: { account: { create: { before: forgetTokens }, update: { before: forgetTokens } } },
+  user: { additionalFields: { termsAcceptedAt: { type: "date", required: false, input: false, returned: false } } },
+  hooks: { before: createAuthMiddleware(async (ctx) => {
+    if (ctx.request && ctx.path === "/sign-up/email" && ctx.body?.terms !== true) throw new APIError("BAD_REQUEST", { code: "TERMS_REQUIRED", message: "Agree to the terms and privacy policy first." });
+  }) },
+  // Both ways to make an account need the box ticked first, so the moment it's made is the moment they agreed.
+  databaseHooks: { user: { create: { before: async (user) => ({ data: { ...user, termsAcceptedAt: new Date() } }) } }, account: { create: { before: forgetTokens }, update: { before: forgetTokens } } },
   session: { expiresIn: 60 * 60 * 24 * 7, updateAge: 60 * 60 * 24 },
   rateLimit: {
     enabled: true, storage: "database", window: 60, max: 60,
